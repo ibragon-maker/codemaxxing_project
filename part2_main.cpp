@@ -1,5 +1,5 @@
 // Standalone driver for Part 2, with stand-ins for Part 1 heroes, Part 3 combat and the spell library.
-// Build: g++ -std=c++17 -Wall -Wextra -Iproject_resources/project-supplied-code/include Room.cpp part2_main.cpp -o part2_test
+// Build: g++ -std=c++17 -Wall -Wextra -Iinclude Room.cpp part2_main.cpp -o part2_test
 // Run:   ./part2_test [seed] [rooms.txt path] [room id where the stand-in combat is lost]
 
 #include <cassert>
@@ -77,7 +77,7 @@ public:
 
 int main(int argc, char** argv) {
     const std::uint64_t seed = argc > 1 ? std::strtoull(argv[1], nullptr, 10) : 1;
-    const std::string rooms_path = argc > 2 ? argv[2] : "project_resources/rooms.txt";
+    const std::string rooms_path = argc > 2 ? argv[2] : "data/rooms.txt";
     const int losing_room = argc > 3 ? std::atoi(argv[3]) : 0;
 
     // The shared check routine: Assurance, degrees and basic saves.
