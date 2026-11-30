@@ -54,8 +54,8 @@ namespace otari {
             return hero.skill_modifier(first) >= hero.skill_modifier(second) ? first : second;
         }
 
-        void give_item(GameState& state, const std::string& item) {
-            Hero& hero = *choose_hero(state.party, "Who takes the " + item + "?");
+        void give_item(const std::vector<Hero*>& heroes, const std::string& item) {
+            Hero& hero = *choose_hero(heroes, "Who takes the " + item + "?");
             hero.add_item(item);
         }
 
@@ -65,19 +65,37 @@ namespace otari {
         }
 
         // Value of the coins placed in one of the statue's hands; the fake is worth less.
-        int hand_value(const std::string& coins, int fake) {
+        int hand_value(const std::set<int>& coins, int fake) {
             int value = 0;
-            for (char coin : coins) {
-                if (coin >= '1' && coin <= '9') value += (coin - '0' == fake) ? 1 : 2;
-            }
+            for (int coin : coins) value += (coin == fake) ? 1 : 2;
             return value;
         }
 
-        std::string ask_coins(const std::string& prompt) {
-            std::cout << prompt << " ";
-            std::string line;
-            std::getline(std::cin, line);
-            return line;
+        std::set<int> ask_coins(const std::string& prompt, const std::set<int>& used) {
+            for (;;) {
+                std::cout << prompt << " ";
+                std::string line;
+                if (!std::getline(std::cin, line)) {
+                    std::cout << "\nInput closed.\n";
+                    std::exit(1);
+                }
+                std::set<int> hand;
+                bool valid = true;
+                for (char ch : line) {
+                    if (ch == ' ' || ch == '\t' || ch == '\r') continue;
+                    if (ch < '1' || ch > '9') {
+                        valid = false;
+                        break;
+                    }
+                    const int coin = ch - '0';
+                    if (used.count(coin) != 0 || !hand.insert(coin).second) {
+                        valid = false;
+                        break;
+                    }
+                }
+                if (valid) return hand;
+                std::cout << "Use distinct coins 1-9 that are not in the other hand.\n";
+            }
         }
 
         std::unique_ptr<Room> make_room(RoomInfo info) {
@@ -135,6 +153,7 @@ namespace otari {
 
     void fire_central_spears(GameState& state, const std::vector<Character*>& kobold_warriors) {
         if (!state.central_spears_active) return;
+        state.central_spears_active = false;
         std::cout << "Spears shoot out of the western wall!\n";
         for (Character* warrior : kobold_warriors) central_spears.strike(*warrior);
     }
@@ -197,7 +216,7 @@ namespace otari {
         }
         if (!found) return;
         loot_taken = true;
-        for (const std::string& item : loot.items) give_item(state, item);
+        for (const std::string& item : loot.items) give_item(state.party, item);
         state.coins_cp += loot.coins_cp;
         if (loot.coins_cp > 0) std::cout << "The party gains " << loot.coins_cp << " cp.\n";
     }
@@ -249,7 +268,7 @@ namespace otari {
                 }
             }
         }
-        if (!going_up && state.cleared.insert(id()).second) award_xp(state, xp);
+        if (!going_up && !state.party_defeated() && state.cleared.insert(id()).second) award_xp(state, xp);
         state.previous_room = id();
         state.current_room = going_up ? top : bottom;
     }
@@ -330,8 +349,10 @@ namespace otari {
         while (ask("Weigh the coins? 1 yes, 0 leave them", 0, 1) == 1) {
             const int fake = dice().roll(9);
             for (int weighing = 1; weighing <= 2; ++weighing) {
-                const int left = hand_value(ask_coins("Coins for the left hand (for example 123):"), fake);
-                const int right = hand_value(ask_coins("Coins for the right hand:"), fake);
+                const std::set<int> left_coins = ask_coins("Coins for the left hand (for example 123):", {});
+                const std::set<int> right_coins = ask_coins("Coins for the right hand:", left_coins);
+                const int left = hand_value(left_coins, fake);
+                const int right = hand_value(right_coins, fake);
                 if (left > right) {
                     std::cout << "The left hand rises.\n";
                 } else if (right > left) {
@@ -412,7 +433,7 @@ namespace otari {
                     std::cout << "Waves crash through " << hero.name() << "'s stomach: sickened 1.\n";
                 }
             } else {
-                give_item(state, "silver bowl (5 gp)");
+                give_item(inside, "silver bowl (5 gp)");
                 state.cleared.insert(id());
                 std::cout << "Away from the altar the bowl loses its magic.\n";
             }
@@ -431,16 +452,17 @@ namespace otari {
             std::cout << "The chest is unlocked.\n";
             state.coins_cp += coins_cp;
             std::cout << "The party gains " << coins_cp << " cp.\n";
-            give_item(state, "scroll of force barrage");
-            give_item(state, "emerald (20 gp)");
+            give_item(state.party, "scroll of force barrage");
+            give_item(state.party, "emerald (20 gp)");
         }
-        if (state.central_spears_active) return;
+        if (lever_pulled) return;
         std::cout << "A lever sticks out of the back of the chest, set to \"disarmed\".\n";
         const Hero& hero = *choose_hero(state.conscious(), "Who examines the lever?");
         if (passed(skill_check(hero, "crafting", lever_dc))) {
             std::cout << "The mechanism controls a trap hidden in Area 11.\n";
         }
         if (ask("Set the lever to \"active\"? 1 yes, 0 no", 0, 1) == 1) {
+            lever_pulled = true;
             state.central_spears_active = true;
             award_xp(state, xp);
         }

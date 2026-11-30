@@ -136,6 +136,8 @@ namespace otari {
 
     // Area 10
     class VaultRoom : public Room {
+        bool lever_pulled{false};
+
     public:
         using Room::Room;
         void on_enter(GameState& state) override;
