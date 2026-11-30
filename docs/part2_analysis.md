@@ -2,17 +2,12 @@
 
 Amin Rezaei, Group B
 
-Sources: Game Masters Guide (GMG) pages 4–15, the four pregen sheets, `rooms.txt`, and the supplied headers
-`otari/dice.h`, `otari/character.h` and `otari/spellcasting.h`. Rules that the Project Overview changes are marked
-"Rules Adaptations".
+Sources: Game Masters Guide (GMG) pages 4–15, the four pregen sheets, `rooms.txt` and the supplied headers.
 
-## 1. Class and data requirements
+## 1. Classes and data
 
-### Inheritance
-
-`Room` is the base class. It has one pure virtual function, `on_enter(GameState&)`. Each encounter type in the guide
-is a derived class that overrides it. The game loop calls `on_enter` through a `Room&`, so it never checks what kind
-of room it is.
+`Room` is the base class with one pure virtual function, `on_enter(GameState&)`. Each encounter type is a derived
+class that overrides it. The game loop calls it through a `Room&`.
 
 | Class | Parent | Areas | What `on_enter` does differently |
 |---|---|---|---|
@@ -28,10 +23,9 @@ of room it is.
 
 ### Data each class needs
 
-**`Room`** — id, name, exits, description, trigger text. All of it comes from `rooms.txt`
-(`id|level|name|exits|description|trigger_text`, exits split on `;`).
+`Room`: id, name, exits, description and trigger text, all from `rooms.txt`.
 
-**`CombatRoom`** — from the guide:
+`CombatRoom`:
 
 | Area | XP | Check to avoid the fight | Loot | Source |
 |---|---|---|---|---|
@@ -41,47 +35,28 @@ of room it is.
 | 7 Abandoned Storeroom | 80 | none | Thievery DC 15 or Athletics DC 25: 200 sp, gold ring (5 gp), +1 shortsword | GMG p. 11 |
 | 11 Kobolds and Traps | 136 | none | eggshell necklace | GMG pp. 14–15 |
 
-Also: Area 5 cannot be entered until the barricade in Area 4 is gone (GMG p. 8). A hero stuck in the spider's web
-must Escape, DC 17 with Acrobatics or Athletics, before the party leaves Area 3 (GMG p. 8, Rules Adaptations).
-The monsters themselves come from `monsters.txt` and `spawns.txt`, which Part 3 reads, not Part 2.
+Area 5 cannot be entered until the barricade in Area 4 is gone (GMG p. 8). A hero stuck in the spider's web must
+Escape, DC 17 Acrobatics or Athletics, before the party leaves Area 3 (GMG p. 8).
 
-**`CliffRoom`** — Athletics DC 15; DC 10 with a rope tied. 10-foot cliff climbed in two 5-foot steps. Critical
-success: reach the end. Success: 5 feet. Failure: no progress. Critical failure: fall, 5 damage from the top, 2 from
-halfway, none from the ground. 10 XP once everyone is down (GMG p. 6). Every pregen sheet lists a rope.
-
-**`BarricadeRoom`** — Perception DC 15 to hear the clattering. Smashing is noisy. Crafting or Thievery DC 15 to
-take it apart quietly; a failure is noisy. The barricade is removed either way. 10 XP if quiet (GMG p. 8).
-
-**`HazardRoom`** — Falling Ceiling: notice with Perception DC 20, disable with Thievery DC 18, a critical failure
-sets it off, 8 XP whether it is disabled or it goes off (GMG p. 12). It holds a reference to a `Hazard`.
-
-**`PuzzleRoom`** — Religion DC 10 to recognise Abadar. Nine coins, one fake that is worth less; the statue raises the
-hand holding more value; two weighings, then name the fake. A wrong answer resets with a new fake. Solved: eight
-coins at 1 gp each, 80 XP, the door to Area 10 opens (GMG pp. 12–13).
-
-**`ShrineRoom`** — Athletics DC 10 to reach the ledge. Religion DC 15 to recognise Gozreh. Detect Magic senses
-magic. Drinking heals 1d8 and needs a DC 20 Fortitude save: on a failure −1 to d20 rolls and AC, on a success one
-critical hit can be turned into a normal hit. Once per hero. The bowl can be taken (5 gp) and then loses its magic
-(GMG p. 10).
-
-**`VaultRoom`** — only open after the puzzle. Chest: 214 cp, 22 sp, 3 gp, a scroll of force barrage, an emerald
-(20 gp). Lever: Crafting DC 15 to understand it; setting it to active arms the Central Spears and gives 30 XP
-(GMG p. 13).
+| Class | Data from the guide | Source |
+|---|---|---|
+| `CliffRoom` | Athletics DC 15, DC 10 with a rope. Two 5-foot steps. Critical success: reach the end. Success: 5 feet. Failure: no progress. Critical failure: fall, 5 damage from the top, 2 from halfway. 10 XP once everyone is down. | GMG p. 6 |
+| `BarricadeRoom` | Perception DC 15 to hear the clattering. Smashing is noisy. Crafting or Thievery DC 15 to take it apart quietly; a failure is noisy. 10 XP if quiet. | GMG p. 8 |
+| `HazardRoom` | Falling Ceiling: Perception DC 20 to notice, Thievery DC 18 to disable, a critical failure sets it off. 8 XP either way. | GMG p. 12 |
+| `PuzzleRoom` | Religion DC 10 to recognise Abadar. Nine coins, one fake worth less, two weighings, then name the fake. Solved: eight coins at 1 gp, 80 XP, the door to Area 10 opens. | GMG pp. 12–13 |
+| `ShrineRoom` | Athletics DC 10 to reach the ledge. Religion DC 15 to recognise Gozreh. Drinking heals 1d8 and needs a DC 20 Fortitude save: failure, −1 to d20 rolls and AC; success, one critical hit becomes a normal hit. Once per hero. The bowl is worth 5 gp. | GMG p. 10 |
+| `VaultRoom` | Open only after the puzzle. Chest: 214 cp, 22 sp, 3 gp, a scroll of force barrage, an emerald (20 gp). Lever: Crafting DC 15 to understand it; setting it arms the Central Spears and gives 30 XP. | GMG p. 13 |
 
 ### Supporting classes
 
-**`Hazard`** — a trap that makes ranged Strikes: name, attack bonus, damage dice, damage type.
+`Hazard`: a trap that makes ranged Strikes.
 
 | Hazard | Strike | Damage | Source |
 |---|---|---|---|
 | Falling Ceiling | falling block +8 | 1d8 bludgeoning | GMG p. 12 |
 | Central Spears | spear +10 | 1d8+4 piercing | GMG p. 14 |
 
-The Falling Ceiling strikes every hero in the hallway. The Central Spears fire once, at the start of the kobold
-warriors' first turn, one Strike at each warrior, and only if the lever was set (Rules Adaptations).
-
-**`GameState`** — the party, the Part 3 combat function, the current and previous room, the party's coins in cp, and
-the flags from the project page:
+`GameState`: the party, the Part 3 combat function, the current and previous room, the coins in cp, and the flags:
 
 | Flag | Type | Set in | Read in |
 |---|---|---|---|
@@ -92,21 +67,15 @@ the flags from the project page:
 | `bowl_used` | `std::set<std::string>` (hero names) | Area 6 | Area 6 |
 | `cleared` | `std::set<int>` (room ids) | every room | every room |
 
-**`RoomInfo`** — one parsed line of `rooms.txt`. **`SkillDc`** — a skill name and a DC. **`Loot`** — the checks
-that unlock it, the items, and coins in cp. **`CheckResult`** — degree of success, the d20, and the total.
-**`Ending`** — `Victory`, `Defeat` or `Retreat` (Project Overview, How the Game Ends).
+`RoomInfo`: one line of `rooms.txt`. `SkillDc`: a skill and a DC. `Loot`: its checks, items and coins.
+`CheckResult`: degree, d20 and total. `Ending`: `Victory`, `Defeat` or `Retreat`.
 
-**`Hero`** — not a class I build. It is the list of functions Part 2 needs on a Part 1 hero, written as an abstract
-class derived from the supplied `Character`, so Part 2 compiles on its own. Part 1's hero class has to provide
-these. Data it stands for, from the pregen sheets: skill modifiers, Valeros's Assurance for Athletics (a result
-of 13), Merisiel's Trap Spotter (+1), the spell list for Kyra and Ezren, the inventory and XP.
+`Hero`: the functions Part 2 needs from a Part 1 hero, written as an abstract class derived from the supplied
+`Character`. From the pregen sheets it stands for skill modifiers, Valeros's Assurance for Athletics (13),
+Merisiel's Trap Spotter (+1), the spells of Kyra and Ezren, the inventory and XP.
 
-### Where the data comes from
-
-- From the provided files: everything in `Room` (`rooms.txt`).
-- Read from the guide myself: every DC, XP award, loot list, and both hazards' numbers.
-- From Part 1: hero skill modifiers and the rest of `Hero`.
-- From the supplied headers: dice, `Degree`, hit points, AC, saves, conditions.
+Where the data comes from: `Room` from `rooms.txt`; every DC, XP award, loot list and both hazards from the guide;
+`Hero` from Part 1; dice, `Degree`, HP, AC, saves and conditions from the supplied headers.
 
 ## 2. Interface contract
 
@@ -114,7 +83,7 @@ Everything is in `namespace otari`.
 
 ### What Part 2 exposes
 
-**The shared check routine** (`Check.hpp`)
+`Check.hpp`:
 
 ```cpp
 struct CheckResult { Degree degree; int natural; int total; };
@@ -124,15 +93,10 @@ bool passed(Degree degree);
 int basic_save_damage(Degree save, int damage);
 ```
 
-- `check` rolls a d20, adds `modifier`, and compares with `dc` (a skill DC, an AC, or a save DC). Meeting the DC is
-  a success, 10 over is a critical success, 10 under is a critical failure. A natural 20 raises the result one
-  degree and a natural 1 lowers it one.
-- `fixed_result` above 0 is Assurance: it is used as the total and no die is rolled (`natural` is 0).
-- `passed` is true for a success or critical success.
-- `basic_save_damage` returns 0, half, full or double `damage` for critical success, success, failure and
-  critical failure.
+`check` rolls a d20, adds `modifier` and compares with `dc`. A `fixed_result` above 0 is Assurance and replaces the
+roll. `basic_save_damage` returns 0, half, full or double `damage`.
 
-**Game state** (`GameState.hpp`)
+`GameState.hpp`:
 
 ```cpp
 struct GameState {
@@ -153,7 +117,7 @@ struct GameState {
 };
 ```
 
-**Rooms and traversal** (`Room.hpp`)
+`Room.hpp`:
 
 ```cpp
 virtual void Room::on_enter(GameState& state) = 0;
@@ -168,12 +132,10 @@ std::map<int, std::unique_ptr<Room>> load_rooms(const std::string& path);
 Ending explore(const std::map<int, std::unique_ptr<Room>>& rooms, GameState& state);
 ```
 
-- `load_rooms` reads `rooms.txt` and returns one room per line, keyed by room id. It throws `std::runtime_error`
-  if the file cannot be opened or a room id is unknown.
-- `explore` is the main game loop. The caller fills in `state.party` and `state.start_combat`, seeds the dice, and
-  calls it once. It returns how the game ended.
+`load_rooms` throws `std::runtime_error` if the file cannot be opened or a room id is unknown. `explore` is the
+game loop: the caller fills in `party` and `start_combat`, seeds the dice and calls it once.
 
-**Hazards** (`Room.hpp`)
+Hazards (`Room.hpp`):
 
 ```cpp
 int Hazard::strike(Character& target, int ac_bonus = 0) const;
@@ -182,10 +144,7 @@ inline const Hazard central_spears{"spear", 10, "1d8+4", DamageType::Piercing};
 void fire_central_spears(GameState& state, const std::vector<Character*>& kobold_warriors);
 ```
 
-- `strike` makes one attack roll against the target's AC plus `ac_bonus`, doubles the damage on a critical hit,
-  applies it with `take_damage`, and returns the HP lost.
-- Part 3 calls `fire_central_spears` once, at the start of the kobold warriors' first turn in Area 11. It does
-  nothing if `central_spears_active` is false.
+Part 3 calls `fire_central_spears` once, at the start of the kobold warriors' first turn in Area 11.
 
 ### What Part 2 needs from Part 1
 
@@ -202,8 +161,7 @@ public:
 ```
 
 Skill names Part 2 passes: `"acrobatics"`, `"athletics"`, `"crafting"`, `"religion"`, `"thievery"`. Perception
-comes from `Character::perception_modifier()`. `skill_modifier` should already include the hero's active bonuses
-and penalties.
+comes from `Character::perception_modifier()`.
 
 ### What Part 2 needs from Part 3
 
@@ -211,10 +169,9 @@ and penalties.
 bool start_combat(int room_id, GameState& state);
 ```
 
-Stored in `GameState::start_combat`. It runs the whole fight for the room and returns `true` if the monsters were
-defeated, `false` if the party was. The setup it needs is in `state`: `barricade_noisy` says whether the undead in
-Area 5 are already standing, and `central_spears_active` says whether to call `fire_central_spears` in Area 11.
-A hero caught by the spider's web is left with `Condition::Stuck`; Part 2 resolves the Escape after the fight.
+Stored in `GameState::start_combat`. It runs the fight for the room and returns `true` if the monsters were defeated.
+It reads `barricade_noisy` (the undead in Area 5 are already standing) and `central_spears_active`. A hero caught
+in the web is left with `Condition::Stuck`; Part 2 resolves the Escape after the fight.
 
 ### Calls into the supplied headers
 
@@ -257,5 +214,4 @@ virtual CastResult SpellCaster::cast(const std::string& spell_id, int actions, C
 std::string CastResult::text() const;
 ```
 
-Also `spell_id::kDetectMagic`, `CastOption::spell_id`, `CastOption::min_actions` and `CastResult::ok`. Part 2
-looks for Detect Magic in `options()` and casts it with `min_actions` and no targets.
+Also `spell_id::kDetectMagic`, `CastOption::spell_id`, `CastOption::min_actions` and `CastResult::ok`.
