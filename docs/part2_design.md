@@ -29,7 +29,11 @@ classDiagram
         <<abstract>>
         -RoomInfo info
         +on_enter(GameState state)* void
-        +getters for id, name, exits, description, trigger_text
+        +id() int
+        +name() string
+        +exits() vector~int~
+        +description() string
+        +trigger_text() string
         #turn_back(GameState state, string reason)
     }
 
@@ -69,6 +73,7 @@ classDiagram
     }
 
     class VaultRoom {
+        -bool lever_pulled
         +on_enter(GameState state) void
     }
 
@@ -191,9 +196,11 @@ flowchart LR
     B -->|no| C(["turn_back"])
     B -->|yes| D{"this room cleared?"}
     D -->|yes| J
-    D -->|no| E{"every hero passes the avoid check?"}
+    D -->|no| E0{"has avoid check?"}
+    E0 -->|no| G["start_combat(id, state)"]
+    E0 -->|yes| E{"every hero passes the avoid check?"}
     E -->|yes| F(["award XP once"])
-    E -->|no| G["start_combat(id, state)"]
+    E -->|no| G
     G --> H{"won?"}
     H -->|no| K(["return"])
     H -->|yes| I["mark cleared, award XP once"]
@@ -211,7 +218,7 @@ flowchart LR
     D --> E["critical success: climb finished<br/>success: one step of two<br/>failure: no progress<br/>critical failure: falls, 5 or 2 damage"]
     E --> F{"everyone finished?"}
     F -->|no| D
-    F -->|yes| G(["first time down: award XP<br/>move the party"])
+    F -->|yes| G(["first time down and party awake: award XP<br/>move the party"])
 ```
 
 ### BarricadeRoom::on_enter
@@ -258,7 +265,7 @@ flowchart LR
     B -->|no| D["religion check on the statue"]
     D --> E{"weigh the coins?"}
     E -->|no| C
-    E -->|yes| F["random fake coin<br/>two weighings"]
+    E -->|yes| F["random fake coin<br/>two weighings (distinct coins)"]
     F --> G{"fake named?"}
     G -->|no| E
     G -->|yes| H["puzzle_solved = true<br/>800 cp, 80 XP"]
@@ -356,9 +363,14 @@ These are a few lines each, so they have no chart.
 
 | Function | What it does |
 |---|---|
-| `choose_hero` | prints the heroes with numbers and returns the one the player picks |
-| `award_xp` | adds XP to every hero |
-| `hand_value` | adds up the coins in one hand; the fake counts less |
-| `fire_central_spears` | if the lever is active, one strike at each kobold warrior |
+| `passed` | returns `true` for `Success` or `CriticalSuccess` |
 | `basic_save_damage` | 0, half, full or double damage by save result |
 | `GameState::conscious` | the heroes who are not unconscious |
+| `Room::turn_back` | prints a reason and restores `current_room` to `previous_room` |
+| `choose_hero` | prints the heroes with numbers and returns the one the player picks |
+| `better_skill` | picks whichever of two skills has the higher modifier |
+| `give_item` | asks which hero takes an item and calls `add_item` |
+| `award_xp` | adds XP to every hero |
+| `ask_coins` | reads distinct coin numbers 1–9 not already in the other hand |
+| `hand_value` | adds up the coins in one hand; the fake counts less |
+| `fire_central_spears` | if active, clears the flag and makes one strike at each kobold warrior |

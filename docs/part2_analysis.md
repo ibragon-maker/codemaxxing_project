@@ -132,7 +132,7 @@ inline const Hazard central_spears{"spear", 10, "1d8+4", DamageType::Piercing};
 void fire_central_spears(GameState& state, const std::vector<Character*>& kobold_warriors);
 ```
 
-Part 3 calls `fire_central_spears` once, at the start of the kobold warriors' first turn in Area 11.
+Part 3 calls `fire_central_spears` once, at the start of the kobold warriors' first turn in Area 11. After firing, `fire_central_spears` clears `central_spears_active` so the trap cannot fire a second time.
 
 ### What Part 2 needs from Part 1
 
@@ -149,7 +149,9 @@ public:
 ```
 
 Skill names Part 2 passes: `"acrobatics"`, `"athletics"`, `"crafting"`, `"religion"`, `"thievery"`. Perception
-comes from `Character::perception_modifier()`.
+comes from `Character::perception_modifier()`. Part 1's `skill_modifier` must include
+`Character::modifier(Stat::Athletics)` for `"athletics"` and `Character::modifier(Stat::Skills)` for all other skills
+so conditions such as `Condition::Sickened` (from Area 6) apply to skill checks.
 
 ### What Part 2 needs from Part 3
 
@@ -159,7 +161,9 @@ bool start_combat(int room_id, GameState& state);
 
 Stored in `GameState::start_combat`. It runs the fight and returns `true` if the monsters were defeated. It reads
 `barricade_noisy` (undead already standing in Area 5) and `central_spears_active`. A hero caught in the web keeps
-`Condition::Stuck`, and Part 2 handles the Escape after the fight.
+`Condition::Stuck`, and Part 2 handles the Escape after the fight. A hero who succeeds on the Area 6 shrine save gains
+a `StatusEffect` named `"Gozreh's Blessing"`; Part 3 checks for and removes it when turning one critical hit into a
+normal hit.
 
 ### Calls into the supplied headers
 
