@@ -49,33 +49,21 @@ Escape, DC 17 Acrobatics or Athletics, before the party leaves Area 3 (GMG p. 8)
 
 ### Supporting classes
 
-`Hazard`: a trap that makes ranged Strikes.
+`Hazard`: a trap that makes ranged Strikes. Falling Ceiling: falling block +8, 1d8 bludgeoning (GMG p. 12).
+Central Spears: spear +10, 1d8+4 piercing (GMG p. 14).
 
-| Hazard | Strike | Damage | Source |
-|---|---|---|---|
-| Falling Ceiling | falling block +8 | 1d8 bludgeoning | GMG p. 12 |
-| Central Spears | spear +10 | 1d8+4 piercing | GMG p. 14 |
-
-`GameState`: the party, the Part 3 combat function, the current and previous room, the coins in cp, and the flags:
-
-| Flag | Type | Set in | Read in |
-|---|---|---|---|
-| `barricade_noisy` | `bool` | Area 4 | Area 5 |
-| `rope_set` | `bool` | Area 2 | Area 2 |
-| `puzzle_solved` | `bool` | Area 9 | Area 10 |
-| `central_spears_active` | `bool` | Area 10 | Area 11 |
-| `bowl_used` | `std::set<std::string>` (hero names) | Area 6 | Area 6 |
-| `cleared` | `std::set<int>` (room ids) | every room | every room |
+`GameState`: the party, the Part 3 combat function, the current and previous room, the coins in cp, and the flags
+`barricade_noisy` (set in Area 4, read in Area 5), `rope_set` (Area 2), `puzzle_solved` (Area 9, read in Area 10),
+`central_spears_active` (Area 10, read in Area 11), `bowl_used` per hero (Area 6) and `cleared` per room.
 
 `RoomInfo`: one line of `rooms.txt`. `SkillDc`: a skill and a DC. `Loot`: its checks, items and coins.
 `CheckResult`: degree, d20 and total. `Ending`: `Victory`, `Defeat` or `Retreat`.
 
-`Hero`: the functions Part 2 needs from a Part 1 hero, written as an abstract class derived from the supplied
-`Character`. From the pregen sheets it stands for skill modifiers, Valeros's Assurance for Athletics (13),
-Merisiel's Trap Spotter (+1), the spells of Kyra and Ezren, the inventory and XP.
+`Hero`: what Part 2 needs from a Part 1 hero, as an abstract class derived from the supplied `Character`: skill
+modifiers, Valeros's Assurance for Athletics (13), Merisiel's Trap Spotter (+1), spells, inventory and XP.
 
-Where the data comes from: `Room` from `rooms.txt`; every DC, XP award, loot list and both hazards from the guide;
-`Hero` from Part 1; dice, `Degree`, HP, AC, saves and conditions from the supplied headers.
+Data sources: `Room` comes from `rooms.txt`. Every DC, XP award, loot list and both hazards come from the guide.
+`Hero` comes from Part 1. Dice, `Degree`, HP, AC, saves and conditions come from the supplied headers.
 
 ## 2. Interface contract
 
@@ -169,24 +157,20 @@ comes from `Character::perception_modifier()`.
 bool start_combat(int room_id, GameState& state);
 ```
 
-Stored in `GameState::start_combat`. It runs the fight for the room and returns `true` if the monsters were defeated.
-It reads `barricade_noisy` (the undead in Area 5 are already standing) and `central_spears_active`. A hero caught
-in the web is left with `Condition::Stuck`; Part 2 resolves the Escape after the fight.
+Stored in `GameState::start_combat`. It runs the fight and returns `true` if the monsters were defeated. It reads
+`barricade_noisy` (undead already standing in Area 5) and `central_spears_active`. A hero caught in the web keeps
+`Condition::Stuck`, and Part 2 handles the Escape after the fight.
 
 ### Calls into the supplied headers
 
-`otari/dice.h`
-
 ```cpp
+// otari/dice.h
 Dice& dice();
 int Dice::d20();
 int Dice::roll(int sides);
 int Dice::roll_expression(const std::string& text);
-```
 
-`otari/character.h`
-
-```cpp
+// otari/character.h
 const std::string& Character::name() const;
 bool Character::is_unconscious() const;
 int Character::armor_class() const;
@@ -200,13 +184,8 @@ void Character::remove_condition(Condition c);
 void Character::add_effect(StatusEffect effect);
 const char* to_string(Degree d);
 const char* to_string(DamageType t);
-```
 
-Also the types `Degree`, `DamageType`, `SaveType`, `Condition` (`Stuck`, `Sickened`) and `StatusEffect`.
-
-`otari/spellcasting.h` (Detect Magic in the shrine)
-
-```cpp
+// otari/spellcasting.h
 virtual std::vector<CastOption> SpellCaster::options() const = 0;
 virtual CastResult SpellCaster::cast(const std::string& spell_id, int actions, Character& caster,
                                      const std::vector<Character*>& targets,
@@ -214,4 +193,5 @@ virtual CastResult SpellCaster::cast(const std::string& spell_id, int actions, C
 std::string CastResult::text() const;
 ```
 
-Also `spell_id::kDetectMagic`, `CastOption::spell_id`, `CastOption::min_actions` and `CastResult::ok`.
+Also the types `Degree`, `DamageType`, `SaveType`, `Condition` (`Stuck`, `Sickened`) and `StatusEffect`, and
+`spell_id::kDetectMagic`, `CastOption::spell_id`, `CastOption::min_actions` and `CastResult::ok`.
