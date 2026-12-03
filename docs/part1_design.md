@@ -2,11 +2,35 @@
 
 Ignacio Rincón, codemaxxing_project
 
-## 1. Class diagram
+## 1. Class diagrams
 
-This diagram has every class in my part. `Character` is the provided base class (the guide's `Creature`), and
-`Hero` is the contract Amin wrote in `GameState.hpp`. A `*` after a function means pure virtual (it shows in
-italics). I marked virtual functions with `[virtual]` and the ones a derived class replaces with `[override]`.
+The classes in my part are split into four smaller diagrams:
+
+- 1.1 Characters
+- 1.2 Items and Inventory
+- 1.3 Supporting Classes
+- 1.4 Spellcasting
+
+Each class is drawn in full only once. If a class from another diagram is needed for a relationship, it shows up
+as an empty box that says which diagram has it, for example `«see 1.1 Characters»`.
+
+`Character` is the provided base class (the guide's `Creature`), and `Hero` is the contract Amin wrote in
+`GameState.hpp`.
+
+Notation (standard UML):
+
+- `+` means public, `-` private, `#` protected.
+- A static member is underlined.
+- A pure virtual function is in italics (in the Mermaid source it ends with `*`). A class that has one is marked
+  `«abstract»`.
+- `«virtual»` marks a virtual function that has a body, including the virtual destructors. `«override»` marks a
+  function that replaces a base class virtual function.
+- Types are written without `const` and `&`. A function that returns a pointer shows just the type name, because
+  a `*` at the end would mean pure virtual.
+- Hollow triangle arrow: inheritance. Filled diamond: the class owns the other one. Plain arrow: it keeps a
+  pointer. Dashed arrow: it only uses the other class.
+
+### 1.1 Characters
 
 ```mermaid
 classDiagram
@@ -14,31 +38,36 @@ classDiagram
 
     class Character {
         <<provided>>
+        +~Character() «virtual»
         +name() string
         +hp() int
         +armor_class() int
         +perception_modifier() int
         +save_modifier(SaveType) int
-        +take_damage(int amount, DamageType type) int
-        +heal(int amount) int
         +modifier(Stat stat) int
+        +take_damage(int amount, DamageType type) int «virtual»
+        +immune(DamageType) bool «virtual»
+        +resistance(DamageType) int «virtual»
+        +weakness(DamageType) int «virtual»
+        +is_undead() bool «virtual»
+        +heal(int amount) int
         +add_effect(StatusEffect)
         +add_condition(Condition, int, string, int)
-        +describe() string
+        +describe() string «virtual»
     }
 
     class Hero {
-        <<Part 2 contract>>
+        <<abstract>>
         +skill_modifier(string skill) int*
-        +assurance(string skill) int
-        +trap_bonus() int
-        +magic() SpellCaster
+        +assurance(string skill) int «virtual»
+        +trap_bonus() int «virtual»
+        +magic() SpellCaster «virtual»
         +add_item(string item)*
         +add_xp(int amount)*
     }
 
     class Player {
-        <<abstract base, Part 1>>
+        <<abstract>>
         -int m_speed_feet
         -AbilityScores m_abilities
         -map~string,int~ m_skills
@@ -46,90 +75,139 @@ classDiagram
         -vector~unique_ptr~Item~~ m_inventory
         -unique_ptr~SpellCaster~ m_caster
         -Shield* m_shield
-        -int m_xp, m_coins_cp
+        -int m_xp
+        -int m_coins_cp
         -bool m_reaction_ready
         +const char* kRaisedShield$
         #Player(HeroSheet sheet)
-        #shield_block(ReactionEvent) ReactionResult
+        #shield_block(ReactionEvent event) ReactionResult
         #spend_reaction() bool
-        #equip_shield(unique_ptr~Shield~)
-        #add_gear(vector~string~)
-        +skill_modifier(string) int
-        +magic() SpellCaster
-        +add_item(string)
-        +add_xp(int)
-        +bonus_damage(Character target, Attack attack) int  [virtual]
-        +reaction(ReactionEvent event) ReactionResult  [virtual]
-        +attack_modifier(Attack) int
-        +damage_roll(Attack, Character, Degree) int
+        #equip_shield(unique_ptr~Shield~ shield)
+        #add_gear(vector~string~ names)
+        +skill_modifier(string skill) int «override»
+        +magic() SpellCaster «override»
+        +add_item(string item) «override»
+        +add_xp(int amount) «override»
+        +bonus_damage(Character target, Attack attack) int «virtual»
+        +reaction(ReactionEvent event) ReactionResult «virtual»
+        +attack_modifier(Attack attack) int
+        +damage_roll(Attack attack, Character target, Degree degree) int
         +start_turn()
         +reaction_ready() bool
         +raise_shield() bool
         +speed_feet() int
         +abilities() AbilityScores
         +attacks() vector~Attack~
-        +find_attack(string) Attack*
-        +add_attack(Attack)
+        +find_attack(string name) Attack
+        +add_attack(Attack attack)
         +xp() int
         +take_coins() int
-        +add_item(unique_ptr~Item~)
-        +use_item(size_t index, UseContext) UseResult
-        +find_item(string) int
+        +add_item(unique_ptr~Item~ item)
+        +use_item(size_t index, UseContext context) UseResult
+        +find_item(string name) int
         +inventory() vector~unique_ptr~Item~~
-        +shield() Shield*
-        +set_spellcaster(unique_ptr~SpellCaster~)
+        +shield() Shield
+        +set_spellcaster(unique_ptr~SpellCaster~ caster)
     }
 
     class Fighter {
-        <<Valeros>>
-        +assurance(string) int [override]
-        +reaction(ReactionEvent) ReactionResult [override]
+        +Fighter()
+        +assurance(string skill) int «override»
+        +reaction(ReactionEvent event) ReactionResult «override»
     }
     class Cleric {
-        <<Kyra>>
-        +reaction(ReactionEvent) ReactionResult [override]
+        +Cleric(unique_ptr~SpellCaster~ caster)
+        +reaction(ReactionEvent event) ReactionResult «override»
         +spell_config()$ SpellcasterConfig
     }
     class Rogue {
-        <<Merisiel>>
         -bool m_surprise_attack
-        +trap_bonus() int [override]
-        +bonus_damage(Character, Attack) int [override]
-        +set_surprise_attack(bool)
+        +Rogue()
+        +trap_bonus() int «override»
+        +bonus_damage(Character target, Attack attack) int «override»
+        +set_surprise_attack(bool active)
     }
     class Wizard {
-        <<Ezren>>
-        +assurance(string) int [override]
+        +Wizard(unique_ptr~SpellCaster~ caster)
+        +assurance(string skill) int «override»
         +spell_config()$ SpellcasterConfig
+    }
+
+    class Party {
+        +unique_ptr~Fighter~ valeros
+        +unique_ptr~Cleric~ kyra
+        +unique_ptr~Rogue~ merisiel
+        +unique_ptr~Wizard~ ezren
+        +heroes() vector~Hero*~
+        +players() vector~Player*~
+    }
+
+    class Dummy {
+        <<test only>>
+        +Dummy()
+    }
+
+    Character <|-- Hero
+    Hero <|-- Player
+    Player <|-- Fighter
+    Player <|-- Cleric
+    Player <|-- Rogue
+    Player <|-- Wizard
+    Character <|-- Dummy
+    Party *-- "1" Fighter : valeros
+    Party *-- "1" Cleric : kyra
+    Party *-- "1" Rogue : merisiel
+    Party *-- "1" Wizard : ezren
+```
+
+`Fighter`, `Cleric`, `Rogue` and `Wizard` are Valeros, Kyra, Merisiel and Ezren. `Dummy` is a test-only target
+in `part1_main.cpp`.
+
+### 1.2 Items and Inventory
+
+```mermaid
+classDiagram
+    direction TB
+
+    class Player {
+        «see 1.1 Characters»
     }
 
     class Item {
         <<abstract>>
         -string m_name
         -int m_value_cp
+        +Item(string name, int value_cp)
+        +~Item() «virtual»
         +use(Player owner, UseContext context) UseResult*
-        +describe() string [virtual]
+        +describe() string «virtual»
         +name() string
         +value_cp() int
     }
     class Weapon {
         -string m_base_weapon
         -int m_item_bonus
-        +use(Player, UseContext) UseResult
-        +describe() string
+        +Weapon(string name, string base_weapon, int item_bonus, int value_cp)
+        +use(Player owner, UseContext context) UseResult «override»
+        +describe() string «override»
         +base_weapon() string
         +item_bonus() int
     }
     class Armor {
         -int m_ac_item_bonus
-        +use(Player, UseContext) UseResult
-        +describe() string
+        +Armor(string name, int ac_item_bonus)
+        +use(Player owner, UseContext context) UseResult «override»
+        +describe() string «override»
         +ac_item_bonus() int
     }
     class Shield {
-        -int m_hardness, m_max_hp, m_hp, m_broken_threshold
-        +use(Player, UseContext) UseResult
-        +describe() string
+        -int m_hardness
+        -int m_max_hp
+        -int m_hp
+        -int m_broken_threshold
+        +Shield(string name, int hardness, int max_hp, int broken_threshold)
+        +use(Player owner, UseContext context) UseResult «override»
+        +describe() string «override»
         +block(int damage) int
         +hardness() int
         +hp() int
@@ -139,57 +217,22 @@ classDiagram
     }
     class Consumable {
         <<abstract>>
-        +describe() string
+        +describe() string «override»
     }
     class HealingPotion {
-        +use(Player, UseContext) UseResult
+        +HealingPotion()
+        +use(Player owner, UseContext context) UseResult «override»
     }
     class SpellScroll {
         -string m_spell_id
-        +use(Player, UseContext) UseResult
+        +SpellScroll(string name, string spell_id)
+        +use(Player owner, UseContext context) UseResult «override»
         +spell_id() string
     }
     class Equipment {
-        +use(Player, UseContext) UseResult
+        +use(Player owner, UseContext context) UseResult «override»
     }
 
-    class Attack {
-        +string name, damage
-        +int bonus, range_feet, reload
-        +DamageType type
-        +vector~string~ traits
-        +bool ranged
-        +has_trait(string) bool
-    }
-    class AbilityScores {
-        +int strength, dexterity, constitution
-        +int intelligence, wisdom, charisma
-    }
-    class HeroSheet {
-        +string name
-        +int max_hp, ac, perception, fortitude, reflex, will, speed_feet, coins_cp
-        +AbilityScores abilities
-        +map skills
-        +vector~Attack~ attacks
-    }
-    class ReactionEvent {
-        +ReactionTrigger trigger
-        +Character* source
-        +int incoming_damage
-        +DamageType damage_type
-    }
-    class ReactionResult {
-        +bool used, reactive_strike
-        +Attack strike_attack
-        +int damage_blocked, damage_to_take
-        +string text
-    }
-    class ReactionTrigger {
-        <<enumeration>>
-        EnemyRangedStrike
-        EnemyQuickTrap
-        IncomingDamage
-    }
     class UseContext {
         +vector~Character*~ targets
         +int actions
@@ -200,36 +243,7 @@ classDiagram
         Used
         UsedUp
     }
-    class Party {
-        +unique_ptr~Fighter~ valeros
-        +unique_ptr~Cleric~ kyra
-        +unique_ptr~Rogue~ merisiel
-        +unique_ptr~Wizard~ ezren
-        +heroes() vector~Hero*~
-        +players() vector~Player*~
-    }
-    class SpellCaster {
-        <<provided library>>
-        +cast_from_scroll(...) CastResult
-    }
-    class MockSpellCaster {
-        <<test only, part1_main.cpp>>
-        +bool succeed
-        +int scroll_casts
-        +cast(...) CastResult [override]
-        +cast_from_scroll(...) CastResult [override]
-    }
-    class Dummy {
-        <<test only, part1_main.cpp>>
-        +Dummy()
-    }
 
-    Character <|-- Hero
-    Hero <|-- Player
-    Player <|-- Fighter
-    Player <|-- Cleric
-    Player <|-- Rogue
-    Player <|-- Wizard
     Item <|-- Weapon
     Item <|-- Armor
     Item <|-- Shield
@@ -237,28 +251,167 @@ classDiagram
     Item <|-- Equipment
     Consumable <|-- HealingPotion
     Consumable <|-- SpellScroll
-    Player *-- Item : inventory
-    Player *-- Attack
-    Player *-- AbilityScores
-    Player *-- SpellCaster : Kyra, Ezren
-    Player --> Shield : Shield Block
+    Player "1" *-- "0..*" Item : m_inventory
+    Player "1" --> "0..1" Shield : m_shield, Shield Block
+    Item ..> UseContext
+    Item ..> UseResult
+```
+
+`Consumable` and `Equipment` use `Item`'s constructor (`using Item::Item;`). `Consumable` is still abstract because
+it does not override `use`. Free function: `make_item(name)` in `Item.cpp`.
+
+### 1.3 Supporting Classes
+
+```mermaid
+classDiagram
+    direction TB
+
+    class Player {
+        «see 1.1 Characters»
+    }
+
+    class Attack {
+        +string name
+        +int bonus
+        +string damage
+        +DamageType type
+        +vector~string~ traits
+        +bool ranged
+        +int range_feet
+        +int reload
+        +has_trait(string trait) bool
+    }
+    class AbilityScores {
+        +int strength
+        +int dexterity
+        +int constitution
+        +int intelligence
+        +int wisdom
+        +int charisma
+    }
+    class HeroSheet {
+        +string name
+        +int max_hp
+        +int ac
+        +int perception
+        +int fortitude
+        +int reflex
+        +int will
+        +int speed_feet
+        +AbilityScores abilities
+        +map~string,int~ skills
+        +vector~Attack~ attacks
+        +int coins_cp
+    }
+    class ReactionTrigger {
+        <<enumeration>>
+        EnemyRangedStrike
+        EnemyQuickTrap
+        IncomingDamage
+    }
+    class ReactionEvent {
+        +ReactionTrigger trigger
+        +Character* source
+        +int incoming_damage
+        +DamageType damage_type
+    }
+    class ReactionResult {
+        +bool used
+        +bool reactive_strike
+        +Attack strike_attack
+        +int damage_blocked
+        +int damage_to_take
+        +string text
+    }
+
+    Player "1" *-- "0..*" Attack : m_attacks
+    Player "1" *-- "1" AbilityScores : m_abilities
     Player ..> HeroSheet : built from
     Player ..> ReactionEvent
     Player ..> ReactionResult
     ReactionEvent --> ReactionTrigger
-    Item ..> UseContext
-    Item ..> UseResult
-    SpellScroll ..> SpellCaster : cast_from_scroll
-    Party *-- Fighter
-    Party *-- Cleric
-    Party *-- Rogue
-    Party *-- Wizard
-    SpellCaster <|-- MockSpellCaster
-    Character <|-- Dummy
 ```
 
-The integration driver (`part1_integration_main.cpp`) has its own smaller test-only `MockSpellCaster` that only
-answers Detect Magic and scrolls, and a `Dummy` target for the scroll. Both mocks get replaced by `make_spellcaster()` once we have the library.
+These are plain structs, so every member is public. `Attack` is in `Item.hpp`, and the rest are in `Player.hpp`.
+
+### 1.4 Spellcasting
+
+```mermaid
+classDiagram
+    direction TB
+
+    class Player {
+        «see 1.1 Characters»
+    }
+    class Cleric {
+        «see 1.1 Characters»
+    }
+    class Wizard {
+        «see 1.1 Characters»
+    }
+    class SpellScroll {
+        «see 1.2 Items and Inventory»
+    }
+    class SpellcasterConfig {
+        <<provided>>
+    }
+
+    class SpellCaster {
+        <<provided, abstract>>
+        +~SpellCaster() «virtual»
+        +config() SpellcasterConfig*
+        +options() vector~CastOption~*
+        +can_cast(string spell_id, int actions) bool*
+        +slots_remaining(string spell_id) int*
+        +focus_points() int*
+        +arcane_bond_available() bool*
+        +cast(string spell_id, int actions, Character caster, vector~Character*~ targets, string option) CastResult*
+        +cast_from_scroll(string spell_id, int actions, Character caster, vector~Character*~ targets, string option) CastResult*
+        +cast_with_arcane_bond(string spell_id, int actions, Character caster, vector~Character*~ targets, string option) CastResult*
+        +rest()*
+    }
+
+    class MockSpellCaster {
+        <<test only>>
+        -SpellcasterConfig m_config
+        +bool succeed
+        +int scroll_casts
+        +MockSpellCaster(SpellcasterConfig config)
+        +config() SpellcasterConfig «override»
+        +options() vector~CastOption~ «override»
+        +can_cast(string spell_id, int actions) bool «override»
+        +slots_remaining(string spell_id) int «override»
+        +focus_points() int «override»
+        +arcane_bond_available() bool «override»
+        +cast(...) CastResult «override»
+        +cast_from_scroll(...) CastResult «override»
+        +cast_with_arcane_bond(...) CastResult «override»
+        +rest() «override»
+    }
+
+    SpellCaster <|-- MockSpellCaster
+    Player "1" *-- "0..1" SpellCaster : m_caster, only Kyra and Ezren
+    SpellScroll ..> SpellCaster : cast_from_scroll
+    Cleric ..> SpellcasterConfig : spell_config
+    Wizard ..> SpellcasterConfig : spell_config
+```
+
+`MockSpellCaster` is the test-only mock in `part1_main.cpp`. The integration driver (`part1_integration_main.cpp`)
+has its own smaller test-only `MockSpellCaster` that only answers Detect Magic and scrolls, plus a `Dummy` target
+for the scroll. Both mocks get replaced by `make_spellcaster()` once we have the library.
+
+### Relationships between the diagrams
+
+| From (diagram) | Relationship | To (diagram) |
+|---|---|---|
+| `Player` (1.1) | owns 0..* in `m_inventory` | `Item` (1.2) |
+| `Player` (1.1) | keeps a pointer for Shield Block | `Shield` (1.2) |
+| `Player` (1.1) | owns 0..* in `m_attacks`, owns 1 in `m_abilities` | `Attack`, `AbilityScores` (1.3) |
+| `Player` (1.1) | is built from, and uses | `HeroSheet`, `ReactionEvent`, `ReactionResult` (1.3) |
+| `Player` (1.1) | owns 0..1 in `m_caster` (Kyra, Ezren) | `SpellCaster` (1.4) |
+| `Cleric`, `Wizard` (1.1) | `spell_config()` returns | `SpellcasterConfig` (1.4) |
+| `SpellScroll` (1.2) | calls `cast_from_scroll` | `SpellCaster` (1.4) |
+| `Item::use` (1.2) | takes the owner as a parameter | `Player` (1.1) |
 
 ### Virtual functions and where they are called through a base pointer or reference
 
@@ -271,6 +424,8 @@ answers Detect Magic and scrolls, and a `Dummy` target for the scroll. Both mock
 | `reaction` | `Player` | `Fighter`, `Cleric` | Part 3 combat; `part1_main.cpp` loop over `Player*` |
 | `use` | `Item` | `Weapon`, `Armor`, `Shield`, `HealingPotion`, `SpellScroll`, `Equipment` | `Player::use_item()` (`unique_ptr<Item>`) |
 | `describe` | `Item` | `Weapon`, `Armor`, `Shield`, `Consumable` | inventory display loops |
+| `~Item` (virtual destructor) | `Item` | (every item class) | `unique_ptr<Item>` in `m_inventory` deletes through `Item*` |
+| `~SpellCaster` (virtual destructor, provided) | `SpellCaster` | `MockSpellCaster` (test only) | `unique_ptr<SpellCaster>` in `m_caster` deletes through `SpellCaster*` |
 
 Free functions: `make_item(name)` in `Item.cpp` and `make_party()` in `Party.cpp`.
 
