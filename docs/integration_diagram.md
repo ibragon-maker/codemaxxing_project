@@ -1,12 +1,8 @@
-# Team Integration Diagram (Milestone 3) - DRAFT
+# Team Integration Diagram (Milestone 3)
 
-Draft by Ignacio R. for the team to review. I traced one full encounter, Area 3, because it has all the
-steps the rubric asks for: a skill check, a fight with a spell, then loot and XP.
-
-- Part 1 and Part 2 calls use the real signatures in our code (`Player.hpp`, `Room.cpp`, `GameState.hpp`).
-- Part 3 calls use Ibrahim's Milestone 2 contract (`take_turn()`, `take_damage(int, DamageType)`). His combat
-  entry point doesn't have a name yet, so I show it as the function stored in `GameState::start_combat`.
-- The spell library is drawn as its own box because we only call it through `spellcasting.h`.
+Draft by Ignacio R., pending team review. It traces one encounter, Area 3: a skill check, a fight with a spell,
+then loot and XP. Part 1 and Part 2 calls use the real signatures in our code. Part 3 calls use Ibrahim's Milestone 2
+contract; his combat function has no name yet, so it is shown as `start_combat`.
 
 ```mermaid
 sequenceDiagram

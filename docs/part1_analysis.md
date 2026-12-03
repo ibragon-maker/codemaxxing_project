@@ -1,15 +1,13 @@
-# Part 1 Analysis: Characters & Inventory (Milestone 2)
+# Part 1 Analysis: Characters & Inventory
 
-Ignacio Rincón, codemaxxing_project
+Ignacio Rincón
 
 ## 1. Overview
 
-I am in charge of Part 1: the four pregen heroes (Valeros, Kyra, Merisiel, Ezren), their attacks, their class
-abilities and their inventories. The provided `otari::Character` header (the guide calls it `Creature`) already
-has HP, AC, saves, Perception, conditions, bonuses and `take_damage()`, so I don't rewrite any of that.
-
-Amin already made `otari::Hero` in `GameState.hpp`. It lists the functions his rooms call on a hero. I made my
-base class `Player` inherit from `Hero`, so my heroes can go straight into `GameState::party`:
+Part 1 covers the four pregen heroes (Valeros, Kyra, Merisiel, Ezren), their attacks, class abilities and
+inventories. The provided `otari::Character` (the guide's `Creature`) already has HP, AC, saves, Perception,
+conditions and `take_damage()`. My base class `Player` inherits from Amin's `otari::Hero` (`GameState.hpp`), so
+the heroes go straight into `GameState::party`:
 
 ```
 otari::Character   (provided)
@@ -21,7 +19,7 @@ otari::Character   (provided)
             └─ Wizard   (Ezren)
 ```
 
-## 2. Classes and where their data comes from
+## 2. Classes and data sources
 
 | Class / structure | What it stores or does | Source |
 |---|---|---|
@@ -47,9 +45,8 @@ otari::Character   (provided)
 | `Party` (struct) | Holds the four heroes; `make_party()` builds them with the real spell library | — |
 | `MockSpellCaster`, `Dummy` (test only) | Stand-in for the spell library and a plain target, only inside my test drivers | — |
 
-Data files: Part 1 doesn't read `rooms.txt`, `monsters.txt` or `spawns.txt`. I typed the hero data in by hand
-from the pregen sheets, and the item effects come from the Level 1 pages of the GM Guide. Part 2 (`Room.cpp`)
-gives me the item names as strings.
+Part 1 reads no data files. The hero data comes from the pregen sheets and the item effects from the GM Guide.
+Part 2 (`Room.cpp`) passes item names as strings.
 
 ## 3. Hero statistics (pregen sheets, p. 2)
 
@@ -81,8 +78,7 @@ gives me the item names as strings.
 | Survival | +3 | +7 | +5 | +4 |
 | Thievery | +2 | +1 | +7 | +5 |
 
-I store skills as total modifiers with lowercase names (`"athletics"`, `"farming lore"`), because those are the
-names Part 2 uses.
+Skills are stored as total modifiers under lowercase names (`"athletics"`, `"farming lore"`), as Part 2 uses them.
 
 ## 4. Attacks (sheets, p. 2) and starting equipment (p. 3)
 
@@ -104,12 +100,11 @@ names Part 2 uses.
 - Merisiel: backpack, bedroll, chalk, dagger, flint and steel, grappling hook, healer's toolkit, leather armor, rapier, rations, replacement picks (3 sets), rope, shortsword, soap, thieves' toolkit, torches, waterskin, 1 gp.
 - Ezren: backpack, bedroll, chalk, compass, crossbow with 60 bolts, dagger, flint and steel, rations, rope, soap, spellbook, staff, waterskin, writing set, 8 gp.
 
-Coins are shared by the party, so `take_coins()` hands each hero's coins to `GameState::coins_cp` once:
-100 + 100 + 100 + 800 = 1100 cp.
+`take_coins()` hands each hero's coins to the shared `GameState::coins_cp` once: 100 + 100 + 100 + 800 = 1100 cp.
 
-## 5. Class abilities and the virtual functions for them
+## 5. Class abilities
 
-| Ability | Rule (sheet p. 3) | Where I put it |
+| Ability | Rule (sheet p. 3) | Code |
 |---|---|---|
 | Assurance (Valeros, Athletics) | Use 13 instead of rolling | `Fighter::assurance()` overrides `Hero::assurance()` |
 | Assurance (Ezren, Arcana) | Use 13 instead of rolling | `Wizard::assurance()` |
@@ -124,18 +119,18 @@ Coins are shared by the party, so `take_coins()` hands each hero's coins to `Gam
 | Spell Substitution (Ezren) | Swap a prepared spell (10 minutes) | Not done: the project says changing preparation is out of scope |
 | Student of the Canon (Kyra) | No false info on a critically failed Religion Recall Knowledge | Nothing to do: Part 2 never prints false info |
 
-## 6. Spell data (we are a team of 3, so the library is provided)
+## 6. Spell data
 
 | Hero | Attack / DC | Cantrips | Prepared rank 1 | Other |
 |---|---|---|---|---|
 | Kyra | +7 / 17 | detect_magic, light, message, stabilize, vitality_lash | breathe_fire, runic_weapon | font_slots: heal × 4 |
 | Ezren | +7 / 17 | daze, detect_magic, gouging_claw, light, message, telekinetic_projectile | force_barrage, force_barrage, mystic_armor | school: force_bolt; 1 focus point; arcane_bond |
 
-Ezren's sheet has two check boxes for Force Barrage and one for Mystic Armor, so I gave him three 1st-rank slots.
+Ezren's sheet has two boxes for Force Barrage and one for Mystic Armor, so he has three 1st-rank slots.
 
-## 7. Items found in Level 1 (printed guide page numbers)
+## 7. Items found in Level 1
 
-| Area | Name Part 2 gives me | My class | Effect |
+| Area | Item name | Class | Effect |
 |---|---|---|---|
 | 3 | healing potion | `HealingPotion` | 1d8 HP, used up (p. 8) |
 | 3 | shortsword with an emerald pommel (5 gp) | `Weapon` (base Shortsword, +0) | Not magic; 5 gp |
@@ -147,11 +142,11 @@ Ezren's sheet has two check boxes for Force Barrage and one for Mystic Armor, so
 | 10 | emerald (20 gp) | `Equipment` | p. 13 |
 | 11 | eggshell necklace | `Equipment` | No effect in my code |
 
-Any other name turns into plain `Equipment` in `make_item()`, so I never make up an effect.
+`make_item()` turns any other name into plain `Equipment`.
 
 ## 8. Interface contract
 
-### What I give Part 2 (already in `GameState.hpp`, implemented by `Player`)
+### For Part 2 (`Hero` in `GameState.hpp`)
 ```cpp
 int  skill_modifier(const std::string& skill) const;   // total modifier incl. bonuses/penalties
 int  assurance(const std::string& skill) const;        // 13 for Valeros/athletics, Ezren/arcana, else 0
@@ -161,7 +156,7 @@ void add_item(const std::string& item);                // Room loot -> make_item
 void add_xp(int amount);
 ```
 
-### What I give Part 3 (combat)
+### For Part 3 (combat)
 ```cpp
 const std::vector<Attack>& attacks() const;
 int  attack_modifier(const Attack& attack) const;                        // printed bonus + active modifiers
@@ -174,10 +169,9 @@ void Rogue::set_surprise_attack(bool active);
 // From Character: armor_class(), perception_modifier() (initiative),
 // save_modifier(SaveType), take_damage(int, DamageType), add_condition(...), is_unconscious().
 ```
-How damage gets to a hero (so it isn't counted twice): when a monster hits a hero, Part 3 calls
-`hero.reaction({ReactionTrigger::IncomingDamage, monster, damage, type})` first and then
-`hero.take_damage(result.damage_to_take, type)`. When an enemy makes a ranged Strike or uses Quick Trap,
-Part 3 calls `reaction()` with that trigger, and if `result.reactive_strike` is true it resolves a Strike with
+When a monster hits a hero, Part 3 calls `hero.reaction({ReactionTrigger::IncomingDamage, monster, damage, type})`,
+then `hero.take_damage(result.damage_to_take, type)`, so damage is not counted twice. On an enemy ranged Strike or
+Quick Trap it calls `reaction()` with that trigger and, if `result.reactive_strike` is true, resolves a Strike with
 `result.strike_attack`.
 
 ### Inventory (used by Parts 2 and 3)
@@ -191,7 +185,7 @@ std::unique_ptr<Item> make_item(const std::string& name);
 Party make_party();                              // needs libotari_spells to link
 ```
 
-### What I call in the provided headers (exact signatures)
+### Calls into the provided headers
 ```cpp
 otari::Character(std::string name, int max_hp, int base_ac, int perception,
                  int fortitude, int reflex, int will);
@@ -212,11 +206,9 @@ CastResult SpellCaster::cast_from_scroll(const std::string& spell_id, int action
                                          const std::string& option = "");
 ```
 
-### What I need from Part 3
-A combat function plugged into `GameState::start_combat` that calls the functions above. Part 3's `Monster` also
-has to inherit from `otari::Character` (see `docs/part1_maintenance.md`).
+### Needed from Part 3
+A combat function for `GameState::start_combat`, and a `Monster` that inherits from `otari::Character`.
 
 ## 9. Limits
-I only cover the four Level 1 pregens and the items in the Level 1 guide. No leveling, shopping, resting or new
-spells. Changing spell preparation (Spell Substitution) is out of scope. Monster turns, room flags and the combat
-loop belong to the other parts.
+Only the four Level 1 pregens and the Level 1 items. No leveling, shopping, resting, new spells or Spell
+Substitution. Monster turns, room flags and the combat loop belong to the other parts.

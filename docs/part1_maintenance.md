@@ -1,7 +1,6 @@
 # Part 1 Maintenance Notes
 
-I found these on 2026-12-02 and 2026-12-03 while running my heroes on the `integration` branch. I didn't change
-any files from the other parts.
+Found on 2026-12-02 and 2026-12-03 while running my heroes on `integration`. I didn't change the other parts.
 
 ## Problems that stop the merged build
 
@@ -19,7 +18,7 @@ any files from the other parts.
 Fixed on 2026-12-03: the official `monsters.txt` and `spawns.txt` are now in `data/`. `spawns.txt` uses 2 kobold
 warriors in Area 11. For Part 3: `none` and `unconscious` in `monsters.txt` are not damage types.
 
-## Things I noticed in Part 2 (I didn't change them)
+## Notes on Part 2
 
 - A hero who fails the Fortitude save at the shrine (Area 6) stays sickened 1 for the rest of the game. In my
   seed 7 run, Valeros ended with AC 17.
@@ -38,5 +37,4 @@ warriors in Area 11. For Part 3: `none` and `unconscious` in `monsters.txt` are 
 
 ## Debugging log (Milestone 5)
 
-No entries yet. The Milestone 5 log has to come from real gdb sessions on the merged build, so I'm not filling
-anything in ahead of time.
+No entries yet. They will come from real gdb sessions on the merged build.

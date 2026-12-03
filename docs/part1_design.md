@@ -1,34 +1,21 @@
-# Part 1 Design: Characters & Inventory (Milestone 3)
+# Part 1 Design: Characters & Inventory
 
-Ignacio Rincón, codemaxxing_project
+Ignacio Rincón
 
 ## 1. Class diagrams
 
-The classes in my part are split into four smaller diagrams:
-
-- 1.1 Characters
-- 1.2 Items and Inventory
-- 1.3 Supporting Classes
-- 1.4 Spellcasting
-
-Each class is drawn in full only once. If a class from another diagram is needed for a relationship, it shows up
-as an empty box that says which diagram has it, for example `«see 1.1 Characters»`.
-
-`Character` is the provided base class (the guide's `Creature`), and `Hero` is the contract Amin wrote in
+Each class is drawn in full once. In the other diagrams it is an empty box that says where it is, for example
+`«see 1.1 Characters»`. `Character` is provided (the guide's `Creature`), and `Hero` is Amin's contract in
 `GameState.hpp`.
 
-Notation (standard UML):
+Notation:
 
 - `+` means public, `-` private, `#` protected.
 - A static member is underlined.
-- A pure virtual function is in italics (in the Mermaid source it ends with `*`). A class that has one is marked
-  `«abstract»`.
-- `«virtual»` marks a virtual function that has a body, including the virtual destructors. `«override»` marks a
-  function that replaces a base class virtual function.
-- Types are written without `const` and `&`. A function that returns a pointer shows just the type name, because
-  a `*` at the end would mean pure virtual.
-- Hollow triangle arrow: inheritance. Filled diamond: the class owns the other one. Plain arrow: it keeps a
-  pointer. Dashed arrow: it only uses the other class.
+- Pure virtual functions are in italics, and classes with one are `«abstract»`.
+- `«virtual»` marks a virtual function with a body (including destructors). `«override»` marks an override.
+- Types are shown without `const`, `&` or a returned `*`.
+- Triangle: inheritance. Filled diamond: owns. Plain arrow: keeps a pointer. Dashed arrow: uses.
 
 ### 1.1 Characters
 
@@ -257,8 +244,8 @@ classDiagram
     Item ..> UseResult
 ```
 
-`Consumable` and `Equipment` use `Item`'s constructor (`using Item::Item;`). `Consumable` is still abstract because
-it does not override `use`. Free function: `make_item(name)` in `Item.cpp`.
+`Consumable` and `Equipment` use `Item`'s constructor (`using Item::Item;`). `Consumable` stays abstract because it
+does not override `use`.
 
 ### 1.3 Supporting Classes
 
@@ -332,7 +319,7 @@ classDiagram
     ReactionEvent --> ReactionTrigger
 ```
 
-These are plain structs, so every member is public. `Attack` is in `Item.hpp`, and the rest are in `Player.hpp`.
+These are structs, so every member is public.
 
 ### 1.4 Spellcasting
 
@@ -396,9 +383,8 @@ classDiagram
     Wizard ..> SpellcasterConfig : spell_config
 ```
 
-`MockSpellCaster` is the test-only mock in `part1_main.cpp`. The integration driver (`part1_integration_main.cpp`)
-has its own smaller test-only `MockSpellCaster` that only answers Detect Magic and scrolls, plus a `Dummy` target
-for the scroll. Both mocks get replaced by `make_spellcaster()` once we have the library.
+`MockSpellCaster` is the mock in `part1_main.cpp`. `part1_integration_main.cpp` has a smaller one that only handles
+Detect Magic and scrolls. Both are replaced by `make_spellcaster()` once we have the library.
 
 ### Relationships between the diagrams
 
@@ -413,9 +399,9 @@ for the scroll. Both mocks get replaced by `make_spellcaster()` once we have the
 | `SpellScroll` (1.2) | calls `cast_from_scroll` | `SpellCaster` (1.4) |
 | `Item::use` (1.2) | takes the owner as a parameter | `Player` (1.1) |
 
-### Virtual functions and where they are called through a base pointer or reference
+### Virtual function calls
 
-| Virtual function | Declared in | Overridden by | Called through a base pointer/reference in |
+| Virtual function | Declared in | Overridden by | Called through a base pointer in |
 |---|---|---|---|
 | `skill_modifier`, `add_item(string)`, `add_xp`, `magic` | `Hero` | `Player` | `Room.cpp` (`Hero*` in `GameState::party`) |
 | `assurance` | `Hero` | `Fighter`, `Wizard` | `Room.cpp` `skill_check()` |
@@ -431,8 +417,7 @@ Free functions: `make_item(name)` in `Item.cpp` and `make_party()` in `Party.cpp
 
 ## 2. Flowcharts
 
-I made a flowchart for every function that has a branch, a loop or several steps. The short ones are in the
-table at the end.
+Every function with a branch, a loop or several steps has a flowchart. One-line functions are in the table at the end.
 
 ### Player::skill_modifier
 ```mermaid
