@@ -1,0 +1,116 @@
+Part 1 test driver, seed 1
+
+== Statistics from the pregen sheets ==
+  [pass] Valeros HP 24, AC 18, Perception +5
+  [pass] Valeros saves +7/+7/+3
+  [pass] Kyra HP 21, AC 16, Perception +7, Will +9
+  [pass] Merisiel HP 15, AC 18, Speed 30, Reflex +9
+  [pass] Ezren HP 16, AC 15, Perception +4, Will +6
+  [pass] key ability modifiers (STR/WIS/DEX/INT +4)
+  [pass] attack lists: 3, 1, 3, 3 Strikes
+  [pass] Valeros Longsword +9, 1d8+4
+  [pass] Ezren Crossbow 120 ft, reload 1
+
+== Part 2 contract through Hero* (virtual dispatch) ==
+  [pass] Valeros athletics/religion/thievery match the sheet
+  [pass] Valeros Athletics Assurance = 13
+  [pass] Valeros trap_bonus() = 0
+  [pass] Kyra athletics/religion/thievery match the sheet
+  [pass] Kyra Athletics Assurance = 0
+  [pass] Kyra trap_bonus() = 0
+  [pass] Merisiel athletics/religion/thievery match the sheet
+  [pass] Merisiel Athletics Assurance = 0
+  [pass] Merisiel trap_bonus() = 1
+  [pass] Ezren athletics/religion/thievery match the sheet
+  [pass] Ezren Athletics Assurance = 0
+  [pass] Ezren trap_bonus() = 0
+  [pass] Ezren Arcana Assurance 13
+  [pass] magic(): only Kyra and Ezren have a SpellCaster
+  [pass] unknown skill gives +0
+
+== Typed bonuses and penalties (provided Character) ==
+  [pass] sickened 1: Thievery +6, Perception +6
+  [pass] sickened removed: Thievery +7
+
+== Hit points, healing and unconscious ==
+  [pass] 30 damage to Kyra: loses 21, unconscious
+  [pass] healed 5: conscious at 5 HP
+
+== XP and coins ==
+  [pass] add_xp(80) through Hero*; negative XP ignored
+  [pass] starting coins 1+1+1+8 gp = 1100 cp
+  [pass] coins are handed over only once
+
+== Inventory and treasure from Part 2's item names ==
+Merisiel takes the healing potion.
+Merisiel takes the +1 shortsword.
+Merisiel takes the emerald (20 gp).
+  [pass] add_item(string) adds 3 objects
+  [pass] emerald is worth 20 gp
+Merisiel has no item number 999.
+  [pass] invalid index: nothing happens
+Merisiel drinks a healing potion and regains 1 HP.
+  [pass] healing potion is used up
+  [pass] potion healed 1d8 and left the inventory
+Merisiel wields the +1 shortsword (+8, 1d6+4).
+  [pass] Merisiel wields the +1 shortsword: +8 Strike
+Merisiel already strikes with the +1 shortsword (Shortsword).
+  [pass] wielding it twice does nothing
+Valeros takes the +1 shortsword.
+Valeros's sheet has no Shortsword Strike.
+  [pass] Valeros has no Shortsword Strike on his sheet, so no Strike is invented
+Valeros is already wearing the breastplate; its AC is on the sheet.
+  [pass] armor use() does nothing (AC already on the sheet)
+
+== Scrolls: used up only when the cast succeeds ==
+Ezren takes the scroll of force barrage.
+Cannot cast: mock refused the cast
+  [pass] failed cast keeps the scroll
+Ezren reads the scroll of force_barrage (mock).
+  [pass] successful cast uses up the scroll
+Valeros takes the scroll of force barrage.
+Valeros cannot cast spells from a scroll.
+  [pass] Valeros cannot read a scroll; it stays
+
+== Reactions through Player& (virtual dispatch) ==
+  [pass] shield not raised: no Shield Block
+Valeros raises the shield (+2 circumstance to AC).
+  [pass] Raise a Shield: AC 18 -> 20
+  [pass] Shield Block on 8: blocks 5, 3 gets through, shield 20 -> 17 HP
+  Valeros blocks with the shield: 5 damage stopped, 3 gets through.
+  [pass] only one reaction per round
+  [pass] start_turn lowers the shield, readies the reaction
+Valeros raises the shield (+2 circumstance to AC).
+  [pass] Shield Block only blocks physical damage
+  [pass] Reactive Strike on a ranged Strike, with the Longsword
+  [pass] Reactive Strike on Quick Trap
+  [pass] of the four heroes, only the Fighter has Reactive Strike
+Kyra raises the shield (+2 circumstance to AC).
+  [pass] Kyra raises her shield through the inventory: AC 16 -> 18
+  [pass] Kyra blocks 4 bludgeoning completely
+  [pass] Merisiel and Ezren have no reaction
+
+== Sneak Attack and damage rolls ==
+  [pass] no Sneak Attack on a target that is not off-guard
+  [pass] Sneak Attack 1d6 on an off-guard target (50 rolls in 1-6)
+  [pass] no Sneak Attack with a weapon that is not agile/finesse
+  [pass] Valeros has no Sneak Attack
+  [pass] Surprise Attack makes the target off-guard to her
+  [pass] Longsword hit: 1d8+4 in 5-12
+  [pass] Longsword critical: doubled, 10-24
+  [pass] Shortbow critical adds deadly d10: 3-22
+  [pass] a miss deals no damage
+  [pass] Runic Weapon: +10 to hit, 2d8+4 damage
+
+== Spellcasting configuration (pregen sheets, p. 3) ==
+  [pass] Kyra: +7 / DC 17, 5 cantrips, 2 prepared, 4 heal font slots
+  [pass] Ezren: 6 cantrips, 3 prepared (2 force barrage, mystic armor), force bolt, 1 focus, arcane bond
+
+== Party status (describe() through Hero*) ==
+  Valeros  HP 24/24  AC 18
+  Kyra  HP 21/21  AC 18  [Raised Shield]
+  Merisiel  HP 10/15  AC 18
+  Ezren  HP 16/16  AC 15
+  Valeros inventory: [longsword] [dagger] [shortbow with 60 arrows] [breastplate (+4 item to AC, included)] [shield (hardness 5, HP 17/20)] [backpack] [bedroll] [chalk (10 pieces)] [flint and steel] [rations (2 weeks)] [repair toolkit] [rope (50 feet)] [soap] [torches (5)] [waterskin] [+1 shortsword (+1 item bonus to attack)] [scroll of force barrage (consumable)]
+
+Result: 67 passed, 0 failed
