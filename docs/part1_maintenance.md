@@ -1,39 +1,40 @@
 # Part 1 — Integration Notes and Open Issues
 
-Found while running the real heroes against the `integration` branch on 2026-12-02. These are observations to
-hand to the part owners; Part 1 did not change any other part's files.
+I found these on 2026-12-02 while running my heroes on the `integration` branch. I wrote them down for the
+other part owners. I didn't change any files from the other parts.
 
-## Blocking for the merged build (Milestone 5)
+## Things that stop the merged build (Milestone 5)
 
-1. **Part 3 `Monster` does not derive from the provided `Character`** (`origin/part3-combat`, `Monster.hpp`).
-   It declares its own `otari::DamageType` with 8 values, while `include/otari/character.h` declares
-   `otari::DamageType` with 14. Including both headers in one translation unit is a redefinition error, so the
-   merged build cannot compile until `Monster` uses `character.h`.
-   Suggested change for Part 3 (owner: Ibrahim): `class Monster : public Character`, remove the local enum,
-   and override `take_damage(int, DamageType)` returning `int` (resistances/weaknesses through the
-   `resistance()`/`weakness()`/`immune()` hooks).
-2. **No combat entry point yet.** `GameState::start_combat` needs a Part 3 function with the signature
-   `bool(int room_id, GameState& state)`. Part 1 already exposes what it needs: `attacks()`,
-   `attack_modifier()`, `damage_roll()`, `reaction()`, `start_turn()`, `raise_shield()`.
-3. **`libotari_spells` is not in the repository.** `Party.cpp` (`make_party()`) needs it to link. Until it is
-   added, the drivers use a mock that is clearly labeled.
+1. **Part 3's `Monster` doesn't inherit from the provided `Character`** (`origin/part3-combat`, `Monster.hpp`).
+   It has its own `otari::DamageType` with 8 values, but `include/otari/character.h` already has
+   `otari::DamageType` with 14. If both headers end up in the same file, it's a redefinition error, so the
+   merged build won't compile until `Monster` uses `character.h`.
+   What I'd suggest to Ibrahim: make it `class Monster : public Character`, delete the local enum, and override
+   `take_damage(int, DamageType)` returning `int` (resistances and weaknesses go through the
+   `resistance()`, `weakness()` and `immune()` hooks).
+2. **There is no combat entry point yet.** `GameState::start_combat` needs a Part 3 function like
+   `bool(int room_id, GameState& state)`. My part already has what combat needs: `attacks()`,
+   `attack_modifier()`, `damage_roll()`, `reaction()`, `start_turn()` and `raise_shield()`.
+3. **`libotari_spells` isn't in the repository.** `Party.cpp` (`make_party()`) needs it to link. Until we have
+   it, my test drivers use a mock that is labeled as test-only.
 
-## Observations in Part 2 (not changed by Part 1)
+## Things I noticed in Part 2 (I didn't change them)
 
-- After a failed Fortitude save at the shrine (Area 6) the hero stays sickened 1 for the rest of the game
-  (seed 7 run: Valeros AC 17 at the end). The guide's sickened can be removed; Part 2 may want an end condition.
-- `Room.cpp` hands out `"lion shield (5 gp)"`; the guide gives no hardness/HP for it, so Part 1 carries it
-  as treasure (`Equipment`) instead of inventing shield statistics.
+- If a hero fails the Fortitude save at the shrine (Area 6), they stay sickened 1 for the rest of the game.
+  In my seed 7 run, Valeros ended with AC 17. The guide's sickened can be removed, so Part 2 might want a way
+  to end it.
+- `Room.cpp` gives out `"lion shield (5 gp)"`, but the guide doesn't list hardness or HP for it. So I keep it as
+  treasure (`Equipment`) instead of making up shield stats.
 
-## Part 1 decisions recorded for the team
+## Decisions for the team
 
-- Damage to a hero: call `reaction()` with `IncomingDamage` first, then `take_damage(result.damage_to_take, type)`,
-  so Shield Block never doubles or loses damage.
-- Spike traps (Part 3): add `hero->trap_bonus()` to the hero's AC/save against the trap (Trap Spotter).
+- When a hero takes damage: call `reaction()` with `IncomingDamage` first, then
+  `take_damage(result.damage_to_take, type)`. That way Shield Block never counts damage twice or loses it.
+- Spike traps (Part 3): add `hero->trap_bonus()` to the hero's AC or save against the trap (Trap Spotter).
 - Surprise Attack: Part 3 calls `Rogue::set_surprise_attack(true)` in round 1 when Merisiel rolled Stealth for
-  initiative, and `false` after the target has acted.
+  initiative, and `false` once the target has acted.
 
 ## Debugging log (Milestone 5) — Part 1 bugs
 
-None recorded with a symbolic debugger yet. The Milestone 5 log must come from real gdb/Visual Studio debugger
-sessions on the merged build; nothing is pre-filled here.
+I haven't logged any bugs with a symbolic debugger yet. The Milestone 5 log has to come from real gdb or Visual
+Studio debugger sessions on the merged build, so I'm not filling anything in ahead of time.

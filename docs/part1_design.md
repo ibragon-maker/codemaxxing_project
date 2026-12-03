@@ -4,9 +4,9 @@ Ignacio Rincón, codemaxxing_project
 
 ## 1. Class diagram
 
-`Character` is the provided base class (the guide's `Creature`). `Hero` is Part 2's contract in `GameState.hpp`.
-A `*` after a function means pure virtual (drawn in italics); `[virtual]` marks a virtual function and
-`[override]` an override in a derived class.
+This diagram has every class in my part. `Character` is the provided base class (the guide's `Creature`), and
+`Hero` is the contract Amin wrote in `GameState.hpp`. A `*` after a function means pure virtual (it shows in
+italics). I marked virtual functions with `[virtual]` and the ones a derived class replaces with `[override]`.
 
 ```mermaid
 classDiagram
@@ -236,7 +236,7 @@ classDiagram
     Party *-- Wizard
 ```
 
-**Virtual functions and who overrides them**
+**My virtual functions, who overrides them, and where they get called through a base pointer or reference**
 
 | Virtual function | Declared in | Overridden by | Called through a base pointer/reference in |
 |---|---|---|---|
@@ -248,9 +248,12 @@ classDiagram
 | `use` | `Item` | `Weapon`, `Armor`, `Shield`, `HealingPotion`, `SpellScroll`, `Equipment` | `Player::use_item()` (`unique_ptr<Item>`) |
 | `describe` | `Item` | `Weapon`, `Armor`, `Shield`, `Consumable` | inventory display loops |
 
-Free function: `make_item(name)` (`Item.cpp`), `make_party()` (`Party.cpp`).
+Free functions: `make_item(name)` in `Item.cpp` and `make_party()` in `Party.cpp`.
 
 ## 2. Flowcharts
+
+I made a flowchart for every function that has a branch, a loop or several steps. The short ones are in the
+table at the end.
 
 ### Player::skill_modifier
 ```mermaid
@@ -432,7 +435,7 @@ flowchart LR
     D -->|no| B
 ```
 
-### Small helpers (no chart)
+### Small helpers (one or two lines, so no chart)
 
 | Function | What it does |
 |---|---|
