@@ -13,7 +13,7 @@ namespace otari {
         return std::find(traits.begin(), traits.end(), trait) != traits.end();
     }
 
-    // ------------------------------------------------------------------ Item
+    // Item
 
     Item::Item(std::string name, int value_cp) : m_name(std::move(name)), m_value_cp(value_cp) {}
 
@@ -21,7 +21,7 @@ namespace otari {
     const std::string& Item::name() const { return m_name; }
     int Item::value_cp() const { return m_value_cp; }
 
-    // ---------------------------------------------------------------- Weapon
+    // Weapon
 
     Weapon::Weapon(std::string name, std::string base_weapon, int item_bonus, int value_cp)
         : Item(std::move(name), value_cp), m_base_weapon(std::move(base_weapon)), m_item_bonus(item_bonus) {}
@@ -52,7 +52,7 @@ namespace otari {
     const std::string& Weapon::base_weapon() const { return m_base_weapon; }
     int Weapon::item_bonus() const { return m_item_bonus; }
 
-    // ----------------------------------------------------------------- Armor
+    // Armor
 
     Armor::Armor(std::string name, int ac_item_bonus) : Item(std::move(name)), m_ac_item_bonus(ac_item_bonus) {}
 
@@ -67,7 +67,7 @@ namespace otari {
 
     int Armor::ac_item_bonus() const { return m_ac_item_bonus; }
 
-    // ---------------------------------------------------------------- Shield
+    // Shield
 
     Shield::Shield(std::string name, int hardness, int max_hp, int broken_threshold)
         : Item(std::move(name)), m_hardness(hardness), m_max_hp(max_hp), m_hp(max_hp),
@@ -105,7 +105,7 @@ namespace otari {
     bool Shield::is_broken() const { return m_hp <= m_broken_threshold || is_destroyed(); }
     bool Shield::is_destroyed() const { return m_hp <= 0; }
 
-    // ------------------------------------------------------------ Consumable
+    // Consumable
 
     std::string Consumable::describe() const { return name() + " (consumable)"; }
 
@@ -135,14 +135,14 @@ namespace otari {
 
     const std::string& SpellScroll::spell_id() const { return m_spell_id; }
 
-    // ------------------------------------------------------------- Equipment
+    // Equipment
 
     UseResult Equipment::use(Player& owner, const UseContext&) {
         std::cout << owner.name() << " has no use for the " << name() << " here.\n";
         return UseResult::NotUsable;
     }
 
-    // ------------------------------------------------------------- make_item
+    // make_item
 
     std::unique_ptr<Item> make_item(const std::string& name) {
         const int gp = 100; // copper pieces per gold piece

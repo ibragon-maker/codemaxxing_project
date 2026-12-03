@@ -1,9 +1,9 @@
-# Milestone 1: Planning — codemaxxing_project (Menace Under Otari)
+# Milestone 1 Planning: Menace Under Otari (codemaxxing_project)
 
-> **Status: PENDING TEAM REVIEW.** Draft prepared by Ignacio R. from the Level 1 pages of the GM Guide and the
-> four pregen sheets. Amin and Ibrahim have not reviewed it yet, and nothing below says the team approved it.
+Status: PENDING TEAM REVIEW. Draft prepared by Ignacio R. from the Level 1 pages of the GM Guide and the four
+pregen sheets. Amin and Ibrahim have not reviewed it yet, and nothing below says the team approved it.
 
-Page numbers are the **printed** page numbers of the *Beginner Box Game Master's Guide* ("p. 7"). For the
+Page numbers are the printed page numbers of the *Beginner Box Game Master's Guide* ("p. 7"). For the
 pregen sheets, "sheet p. 2" is the stats page and "sheet p. 3" is the equipment and spells page.
 
 ## 1. Scope statement
@@ -24,12 +24,12 @@ pregen sheets, "sheet p. 2" is the stats page and "sheet p. 3" is the equipment 
 | 10 | Abadar's Vault | p. 13 | Only open if Area 9 is solved; Crafting DC 15 to understand the lever; lever "active" arms the Area 11 trap | — | 214 cp, 22 sp, 3 gp (+ coins lost in Area 9), scroll of *force barrage*, emerald (20 gp) | 30 (lever set) |
 | 11 | Kobolds and Traps | pp. 14–15 | Combat; central spears hazard if the lever is active (notice DC 20, disable Thievery DC 18, ranged Strike +10, 1d8+4 piercing, resets after 1 minute); trapmaster's spike traps (2d8 piercing, basic Reflex DC 17, disable Thievery DC 15) | kobold warriors (stats p. 14), 1 kobold trapmaster (stats p. 15) | eggshell necklace, trapmaster gear (leather armor, shortsword, spears, spike traps) | 136 |
 
-**Game end (project overview):** Victory when Area 11 is overcome, Defeat when all four heroes are
+Game end (project overview): Victory when Area 11 is overcome, Defeat when all four heroes are
 unconscious, Retreat when the party leaves by the Area 1 stairs.
 
-**Unclear spots in the guide:**
+Unclear spots in the guide:
 - Area 11: the text says "two kobold warriors" (p. 14) but the stat block is titled "Kobold Warriors (3)".
-  The provided `data/spawns.txt` settles this: it uses **two** (its header comment says so).
+  The provided `data/spawns.txt` settles this: it uses two (its header comment says so).
 - Area 5: the lion shield "can be used as a shield" (p. 9), but the guide gives no hardness or HP for it.
 - The healing potion says "see page 52 for details", which is outside the Level 1 pages. Page 8 already gives the
   effect (1d8 HP), so that is what is in scope.
@@ -112,4 +112,4 @@ team hasn't agreed on a target date for it yet. For Milestone 5 I only list the 
 | Milestone 2 — Analysis | October 30 | team calendar (`README.md`) |
 | Milestone 3 — Design | November 6 | team calendar (`README.md`) |
 | Milestone 4 — Development | November 26 | team calendar (`README.md`) |
-| Milestone 5 — Maintenance | December 3, 2026, 11:59 PM CT | **official Canvas deadline**, not a team-agreed target date (team target: _to be agreed_) |
+| Milestone 5 — Maintenance | December 3, 2026, 11:59 PM CT | official Canvas deadline, not a team-agreed target date (team target: _to be agreed_) |

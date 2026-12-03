@@ -1,6 +1,6 @@
-# Milestone 3: Integration Diagram (team) — DRAFT
+# Team Integration Diagram (Milestone 3) - DRAFT
 
-Draft by Ignacio R. for the team to review. I traced one full encounter, **Area 3**, because it has all the
+Draft by Ignacio R. for the team to review. I traced one full encounter, Area 3, because it has all the
 steps the rubric asks for: a skill check, a fight with a spell, then loot and XP.
 
 - Part 1 and Part 2 calls use the real signatures in our code (`Player.hpp`, `Room.cpp`, `GameState.hpp`).

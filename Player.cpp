@@ -131,7 +131,7 @@ namespace otari {
 
     const char* const Player::kRaisedShield = "Raised Shield";
 
-    // ---------------------------------------------------------------- Player
+    // Player
 
     Player::Player(const HeroSheet& sheet)
         : Hero(sheet.name, sheet.max_hp, sheet.ac, sheet.perception, sheet.fortitude, sheet.reflex, sheet.will),
@@ -277,7 +277,7 @@ namespace otari {
 
     void Player::set_spellcaster(std::unique_ptr<SpellCaster> caster) { m_caster = std::move(caster); }
 
-    // --------------------------------------------------------------- Fighter
+    // Fighter
 
     Fighter::Fighter() : Player(valeros_sheet()) {
         // Pregen Fighter, p. 3.
@@ -312,7 +312,7 @@ namespace otari {
         return result;
     }
 
-    // ---------------------------------------------------------------- Cleric
+    // Cleric
 
     Cleric::Cleric(std::unique_ptr<SpellCaster> caster) : Player(kyra_sheet()) {
         // Pregen Cleric, p. 3.
@@ -339,7 +339,7 @@ namespace otari {
         return config;
     }
 
-    // ----------------------------------------------------------------- Rogue
+    // Rogue
 
     Rogue::Rogue() : Player(merisiel_sheet()) {
         // Pregen Rogue, p. 3.
@@ -363,7 +363,7 @@ namespace otari {
 
     void Rogue::set_surprise_attack(bool active) { m_surprise_attack = active; }
 
-    // ---------------------------------------------------------------- Wizard
+    // Wizard
 
     Wizard::Wizard(std::unique_ptr<SpellCaster> caster) : Player(ezren_sheet()) {
         // Pregen Wizard, p. 3.
@@ -393,7 +393,7 @@ namespace otari {
         return config;
     }
 
-    // ----------------------------------------------------------------- Party
+    // Party
 
     std::vector<Hero*> Party::heroes() const { return {valeros.get(), kyra.get(), merisiel.get(), ezren.get()}; }
 

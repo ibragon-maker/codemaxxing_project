@@ -91,20 +91,20 @@ namespace otari {
     public:
         static const char* const kRaisedShield; // effect name for Raise a Shield
 
-        // ---- Part 2's Hero contract (GameState.hpp) ----
+        // Part 2's Hero contract (GameState.hpp)
         int skill_modifier(const std::string& skill) const override;
         SpellCaster* magic() override;
         void add_item(const std::string& item) override;
         void add_xp(int amount) override;
         // assurance() and trap_bonus() keep Hero's defaults unless a class overrides them.
 
-        // ---- Class-specific behavior (virtual, overridden per class) ----
+        // Class-specific behavior (virtual, overridden per class)
         // Extra damage on a Strike against this target (Sneak Attack). Default 0.
         virtual int bonus_damage(const Character& target, const Attack& attack) const;
         // A reaction to an enemy action. Default: no reaction.
         virtual ReactionResult reaction(const ReactionEvent& event);
 
-        // ---- Combat helpers for Part 3 ----
+        // Combat helpers for Part 3
         // Attack modifier for a Strike: the printed bonus plus active bonuses/penalties.
         int attack_modifier(const Attack& attack) const;
         // Rolls a Strike's damage for a hit or critical hit (all dice through otari::dice()).
@@ -115,7 +115,7 @@ namespace otari {
         // Raise a Shield through the inventory; false if the hero has no usable shield.
         bool raise_shield();
 
-        // ---- Statistics ----
+        // Statistics
         int speed_feet() const;
         const AbilityScores& abilities() const;
         const std::vector<Attack>& attacks() const;
@@ -125,7 +125,7 @@ namespace otari {
         // Starting coins from the sheet; Part 2 moves them into GameState::coins_cp.
         int take_coins();
 
-        // ---- Inventory ----
+        // Inventory
         void add_item(std::unique_ptr<Item> item);
         // Uses the item at index; removes it when it is used up. NotUsable for a bad index.
         UseResult use_item(std::size_t index, const UseContext& context = {});
@@ -134,7 +134,7 @@ namespace otari {
         const std::vector<std::unique_ptr<Item>>& inventory() const;
         Shield* shield();
 
-        // ---- Spellcasting (Part 4 library) ----
+        // Spellcasting (Part 4 library)
         void set_spellcaster(std::unique_ptr<SpellCaster> caster);
     };
 

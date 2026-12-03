@@ -1,4 +1,4 @@
-# Milestone 2: Analysis — Part 1 (Characters & Inventory)
+# Part 1 Analysis: Characters & Inventory (Milestone 2)
 
 Ignacio Rincón, codemaxxing_project
 
@@ -47,7 +47,7 @@ otari::Character   (provided)
 | `Party` (struct) | Holds the four heroes; `make_party()` builds them with the real spell library | — |
 | `MockSpellCaster`, `Dummy` (test only) | Stand-in for the spell library and a plain target, only inside my test drivers | — |
 
-**Data files.** Part 1 doesn't read `rooms.txt`, `monsters.txt` or `spawns.txt`. I typed the hero data in by hand
+Data files: Part 1 doesn't read `rooms.txt`, `monsters.txt` or `spawns.txt`. I typed the hero data in by hand
 from the pregen sheets, and the item effects come from the Level 1 pages of the GM Guide. Part 2 (`Room.cpp`)
 gives me the item names as strings.
 
@@ -99,10 +99,10 @@ names Part 2 uses.
 | Ezren | Staff | +3 | 1d8 bludgeoning | — |
 | Ezren | Crossbow | +5 | 1d8 piercing | range 120 ft, reload 1 |
 
-- **Valeros:** backpack, bedroll, breastplate, chalk (10 pieces), dagger, flint and steel, longsword, rations (2 weeks), repair toolkit, rope (50 feet), soap, shortbow with 60 arrows, torches (5), waterskin, shield, 1 gp.
-- **Kyra:** backpack, bedroll, chain shirt, chalk, flint and steel, healer's toolkit, rations, religious symbol of Sarenrae, rope, scimitar, shield, soap, torches, waterskin, 1 gp.
-- **Merisiel:** backpack, bedroll, chalk, dagger, flint and steel, grappling hook, healer's toolkit, leather armor, rapier, rations, replacement picks (3 sets), rope, shortsword, soap, thieves' toolkit, torches, waterskin, 1 gp.
-- **Ezren:** backpack, bedroll, chalk, compass, crossbow with 60 bolts, dagger, flint and steel, rations, rope, soap, spellbook, staff, waterskin, writing set, 8 gp.
+- Valeros: backpack, bedroll, breastplate, chalk (10 pieces), dagger, flint and steel, longsword, rations (2 weeks), repair toolkit, rope (50 feet), soap, shortbow with 60 arrows, torches (5), waterskin, shield, 1 gp.
+- Kyra: backpack, bedroll, chain shirt, chalk, flint and steel, healer's toolkit, rations, religious symbol of Sarenrae, rope, scimitar, shield, soap, torches, waterskin, 1 gp.
+- Merisiel: backpack, bedroll, chalk, dagger, flint and steel, grappling hook, healer's toolkit, leather armor, rapier, rations, replacement picks (3 sets), rope, shortsword, soap, thieves' toolkit, torches, waterskin, 1 gp.
+- Ezren: backpack, bedroll, chalk, compass, crossbow with 60 bolts, dagger, flint and steel, rations, rope, soap, spellbook, staff, waterskin, writing set, 8 gp.
 
 Coins are shared by the party, so `take_coins()` hands each hero's coins to `GameState::coins_cp` once:
 100 + 100 + 100 + 800 = 1100 cp.
@@ -174,7 +174,7 @@ void Rogue::set_surprise_attack(bool active);
 // From Character: armor_class(), perception_modifier() (initiative),
 // save_modifier(SaveType), take_damage(int, DamageType), add_condition(...), is_unconscious().
 ```
-**How damage gets to a hero (so it isn't counted twice):** when a monster hits a hero, Part 3 calls
+How damage gets to a hero (so it isn't counted twice): when a monster hits a hero, Part 3 calls
 `hero.reaction({ReactionTrigger::IncomingDamage, monster, damage, type})` first and then
 `hero.take_damage(result.damage_to_take, type)`. When an enemy makes a ranged Strike or uses Quick Trap,
 Part 3 calls `reaction()` with that trigger, and if `result.reactive_strike` is true it resolves a Strike with

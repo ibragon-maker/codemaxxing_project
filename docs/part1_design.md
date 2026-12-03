@@ -1,4 +1,4 @@
-# Milestone 3: Design — Part 1 (Characters & Inventory)
+# Part 1 Design: Characters & Inventory (Milestone 3)
 
 Ignacio Rincón, codemaxxing_project
 
@@ -260,7 +260,7 @@ classDiagram
 The integration driver (`part1_integration_main.cpp`) has its own smaller test-only `MockSpellCaster` that only
 answers Detect Magic and scrolls, and a `Dummy` target for the scroll. Both mocks get replaced by `make_spellcaster()` once we have the library.
 
-**My virtual functions, who overrides them, and where they get called through a base pointer or reference**
+### Virtual functions and where they are called through a base pointer or reference
 
 | Virtual function | Declared in | Overridden by | Called through a base pointer/reference in |
 |---|---|---|---|
