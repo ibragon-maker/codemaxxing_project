@@ -1,0 +1,212 @@
+Part 1 + Part 2 integration, seed 7
+
+== Area 1: Hungry Rats ==
+Brine and old wood fill the air at the bottom of the steps. Casks of preserved fish stand in the middle of the cellar, flanked by thick stone supports. Two of them have been split open, and fish lie scattered across the floor. In the eastern wall, a jagged gap opens onto blackness.
+A scratching, chittering sound grows in the gap. Then a rat as big as a hound squeezes out, followed by three more, all with bared teeth.
+[combat stand-in] Area 1
+Each hero gains 80 XP.
+Exits:  2) Drop into Darkness  0) the stairs up to Otari
+> 
+== Area 2: Drop into Darkness ==
+The squeeze through the gap leads to a rough-walled tunnel that slopes away from the cellar. The air is cool and damp. A few steps on, the floor ends at a slick ledge, and the tunnel drops away into shadow below.
+The cliff: 1 climb, 2 tie a rope first, 0 turn back   Valeros rolls athletics: 13 vs DC 10, success
+  Valeros rolls athletics: 13 vs DC 10, success
+  Kyra rolls athletics: 17 vs DC 10, success
+  Kyra rolls athletics: 12 vs DC 10, success
+  Merisiel rolls athletics: 23 vs DC 10, critical success
+  Ezren rolls athletics: 7 vs DC 10, failure
+  Ezren rolls athletics: 2 vs DC 10, failure
+  Ezren rolls athletics: 9 vs DC 10, failure
+  Ezren rolls athletics: 10 vs DC 10, success
+  Ezren rolls athletics: 19 vs DC 10, success
+Each hero gains 10 XP.
+
+== Area 3: The Spider's Web ==
+The tunnel widens into a cavern lit faintly by clusters of blue-glowing moss overhead. Silk covers nearly every surface, hanging in sheets between the stone columns and lying in drifts across the ground. Everything is quiet and still.
+  Valeros rolls acrobatics: 7 vs DC 15, failure
+  Kyra rolls acrobatics: 2 vs DC 15, critical failure
+  Merisiel rolls acrobatics: 14 vs DC 15, failure
+  Ezren rolls acrobatics: 11 vs DC 15, failure
+[combat stand-in] Area 3
+Each hero gains 40 XP.
+  Valeros rolls athletics: 11 vs DC 17, failure
+  Valeros rolls athletics: 22 vs DC 17, success
+  Valeros rolls perception: 18 vs DC 15, success
+Who takes the shortsword with an emerald pommel (5 gp)?
+  1) Valeros
+  2) Kyra
+  3) Merisiel
+  4) Ezren
+> Merisiel takes the shortsword with an emerald pommel (5 gp).
+Who takes the healing potion?
+  1) Valeros
+  2) Kyra
+  3) Merisiel
+  4) Ezren
+> Merisiel takes the healing potion.
+Exits:  2) Drop into Darkness  4) The Barricade
+> > 
+== Area 4: The Barricade ==
+Here the tunnel is smoother, as though someone has been clearing it. A pile of broken planks and barrel staves seals off a side passage, while the main way continues into the dark.
+The barricade: 1 examine it, 2 smash it, 3 take it apart quietly, 0 leave it Who takes the barricade apart?
+  1) Valeros
+  2) Kyra
+  3) Merisiel
+  4) Ezren
+>   Merisiel rolls thievery: 13 vs DC 15, failure
+The barricade comes down with a crash that echoes down the side tunnel.
+Exits:  3) The Spider's Web  5) Forgotten Crypt  6) Forgotten Shrine  7) Abandoned Storeroom
+> 
+== Area 5: Forgotten Crypt ==
+The passage ends in a burial chamber of old stonework. A crystal on a pedestal burns with a cold blue light that gives off no warmth. Coffins, rotted and sagging, rest in recesses along the walls. A stone tomb sits on a raised platform in the center.
+[combat stand-in] Area 5
+Each hero gains 100 XP.
+Who takes the everlight crystal?
+  1) Valeros
+  2) Kyra
+  3) Merisiel
+  4) Ezren
+> Kyra takes the everlight crystal.
+Who takes the lion shield (5 gp)?
+  1) Valeros
+  2) Kyra
+  3) Merisiel
+  4) Ezren
+> Valeros takes the lion shield (5 gp).
+Exits:  4) The Barricade
+> 
+== Area 4: The Barricade ==
+Here the tunnel is smoother, as though someone has been clearing it. A pile of broken planks and barrel staves seals off a side passage, while the main way continues into the dark.
+Exits:  3) The Spider's Web  5) Forgotten Crypt  6) Forgotten Shrine  7) Abandoned Storeroom
+> 
+== Area 6: Forgotten Shrine ==
+The warped door swings in on stiff hinges. Mildew and decay coat everything inside. A carved stone squid looms at the back, its arms stretched over a central altar. A silver basin on the altar is untouched by the filth, and the water in it is perfectly clear.
+  Valeros rolls athletics: 13 vs DC 10, success
+  Kyra rolls athletics: 19 vs DC 10, success
+  Merisiel rolls athletics: 6 vs DC 10, failure
+  Ezren rolls athletics: 8 vs DC 10, failure
+The shrine: 1 study it, 2 cast Detect Magic, 3 drink from the bowl, 4 take the bowl, 0 done Kyra casts detect_magic (mock library).
+Kyra senses the presence of magic.
+The shrine: 1 study it, 2 cast Detect Magic, 3 drink from the bowl, 4 take the bowl, 0 done Who drinks?
+  1) Valeros
+  2) Kyra
+> Valeros regains 0 HP.
+  Valeros rolls a Fortitude save: 17 vs DC 20, failure
+Waves crash through Valeros's stomach: sickened 1.
+The shrine: 1 study it, 2 cast Detect Magic, 3 drink from the bowl, 4 take the bowl, 0 done Who takes the silver bowl (5 gp)?
+  1) Valeros
+  2) Kyra
+> Valeros takes the silver bowl (5 gp).
+Away from the altar the bowl loses its magic.
+The shrine: 1 study it, 2 cast Detect Magic, 3 drink from the bowl, 4 take the bowl, 0 done Exits:  4) The Barricade
+> 
+== Area 4: The Barricade ==
+Here the tunnel is smoother, as though someone has been clearing it. A pile of broken planks and barrel staves seals off a side passage, while the main way continues into the dark.
+Exits:  3) The Spider's Web  5) Forgotten Crypt  6) Forgotten Shrine  7) Abandoned Storeroom
+> 
+== Area 7: Abandoned Storeroom ==
+This wide chamber once held supplies for the building overhead, and crates and casks are still stacked along the walls. At the far end stands an iron-barred cell, crowded with stored goods. Four small scaly figures are huddled at its door, working at the lock with their spears.
+[combat stand-in] Area 7
+Each hero gains 80 XP.
+  Valeros rolls thievery: 14 vs DC 15, failure
+  Kyra rolls thievery: 2 vs DC 15, critical failure
+  Merisiel rolls thievery: 23 vs DC 15, success
+Who takes the gold ring (5 gp)?
+  1) Valeros
+  2) Kyra
+  3) Merisiel
+  4) Ezren
+> Merisiel takes the gold ring (5 gp).
+Who takes the +1 shortsword?
+  1) Valeros
+  2) Kyra
+  3) Merisiel
+  4) Ezren
+> Merisiel takes the +1 shortsword.
+The party gains 2000 cp.
+Exits:  4) The Barricade  8) Trapped Hallway
+> 
+== Area 8: Trapped Hallway ==
+The short corridor is built of precisely fitted stone, with a door at each end. Large square flagstones cover the floor. The far door is shut.
+  Valeros rolls perception: 6 vs DC 20, critical failure
+  Kyra rolls perception: 16 vs DC 20, failure
+  Merisiel rolls perception: 28 vs DC 20, critical success
+  Ezren rolls perception: 13 vs DC 20, failure
+The floor tile nearest the far door is loose: a trap.
+Who disables the trap?
+  1) Valeros
+  2) Kyra
+  3) Merisiel
+  4) Ezren
+>   Merisiel rolls thievery: 23 vs DC 18, success
+The trap is disarmed.
+Each hero gains 8 XP.
+Exits:  7) Abandoned Storeroom  9) Gold Puzzle
+> 
+== Area 9: Gold Puzzle ==
+The door slides open without a sound. Inside, two robed stone figures stand against one wall, facing a giant statue with its palms held out like scales. Between them, an altar holds nine gold coins. A deep voice fills the room: "Weigh them against each other. Two weighings, no more. One coin is false. Name it, and be rewarded."
+  Valeros rolls religion: 6 vs DC 10, failure
+  Kyra rolls religion: 27 vs DC 10, critical success
+The statue depicts Abadar, the god of wealth and civilization.
+Weigh the coins? 1 yes, 0 leave them Coins for the left hand (for example 123): Coins for the right hand: The left hand rises.
+Coins for the left hand (for example 123): Coins for the right hand: Neither hand rises.
+Which coin is the fake? (1-9) The real coins fall to the floor and the fake turns to lead. The door to Area 10 swings open.
+The party gains 800 cp.
+Each hero gains 80 XP.
+Exits:  8) Trapped Hallway  10) Abadar's Vault  11) Kobolds and Traps
+> 
+== Area 10: Abadar's Vault ==
+A small, cramped room with a heavy wooden chest marked with a key symbol. Behind it, a mass of cogs, chains, and pulleys fills the wall, clearly part of some larger machine. Thin beams of light come in through pinholes in the north wall.
+The chest is unlocked.
+The party gains 734 cp.
+Who takes the scroll of force barrage?
+  1) Valeros
+  2) Kyra
+  3) Merisiel
+  4) Ezren
+> Ezren takes the scroll of force barrage.
+Who takes the emerald (20 gp)?
+  1) Valeros
+  2) Kyra
+  3) Merisiel
+  4) Ezren
+> Merisiel takes the emerald (20 gp).
+A lever sticks out of the back of the chest, set to "disarmed".
+Who examines the lever?
+  1) Valeros
+  2) Kyra
+  3) Merisiel
+  4) Ezren
+>   Ezren rolls crafting: 13 vs DC 15, failure
+Set the lever to "active"? 1 yes, 0 no Each hero gains 30 XP.
+Exits:  9) Gold Puzzle
+> 
+== Area 9: Gold Puzzle ==
+The door slides open without a sound. Inside, two robed stone figures stand against one wall, facing a giant statue with its palms held out like scales. Between them, an altar holds nine gold coins. A deep voice fills the room: "Weigh them against each other. Two weighings, no more. One coin is false. Name it, and be rewarded."
+Exits:  8) Trapped Hallway  10) Abadar's Vault  11) Kobolds and Traps
+> 
+== Area 11: Kobolds and Traps ==
+The door opens onto a vast hall that must once have been a place of ceremony. A wide staircase rises at the far end to an empty dais. Columns hold up the ceiling, with moldering banners still hanging from them. Under the layer of filth, a patterned tile design is visible in the center of the floor.
+[combat stand-in] Area 11
+Each hero gains 136 XP.
+Who takes the eggshell necklace?
+  1) Valeros
+  2) Kyra
+  3) Merisiel
+  4) Ezren
+> Kyra takes the eggshell necklace.
+
+Ending: Victory
+Party coins: 4634 cp
+Rooms cleared: 1 2 3 4 5 6 7 8 9 10 11
+Valeros  HP 24/24  AC 17  [sickened]  XP 564
+  items: [longsword] [dagger] [shortbow with 60 arrows] [breastplate (+4 item to AC, included)] [shield (hardness 5, HP 20/20)] [backpack] [bedroll] [chalk (10 pieces)] [flint and steel] [rations (2 weeks)] [repair toolkit] [rope (50 feet)] [soap] [torches (5)] [waterskin] [lion shield (5 gp)] [silver bowl (5 gp)]
+Kyra  HP 21/21  AC 16  XP 564
+  items: [scimitar] [chain shirt (+2 item to AC, included)] [shield (hardness 5, HP 20/20)] [backpack] [bedroll] [chalk (10 pieces)] [flint and steel] [healer's toolkit] [rations (2 weeks)] [religious symbol of Sarenrae] [rope (50 feet)] [soap] [torches (5)] [waterskin] [everlight crystal] [eggshell necklace]
+Merisiel  HP 15/15  AC 18  XP 564
+  items: [rapier] [shortsword] [dagger] [leather armor (+1 item to AC, included)] [backpack] [bedroll] [chalk (10 pieces)] [flint and steel] [grappling hook] [healer's toolkit] [rations (2 weeks)] [replacement picks (3 sets)] [rope (50 feet)] [soap] [thieves' toolkit] [torches (5)] [waterskin] [shortsword with an emerald pommel (5 gp)] [healing potion (consumable)] [gold ring (5 gp)] [+1 shortsword (+1 item bonus to attack)] [emerald (20 gp)]
+Ezren  HP 16/16  AC 15  XP 564
+  items: [crossbow with 60 bolts] [dagger] [staff] [backpack] [bedroll] [chalk (10 pieces)] [compass] [flint and steel] [rations (2 weeks)] [rope (50 feet)] [soap] [spellbook] [waterskin] [writing set] [scroll of force barrage (consumable)]
+Merisiel wields the +1 shortsword (+8, 1d6+4).
+Ezren casts force_barrage (mock library).
+After using treasure: Merisiel Strikes 4, Ezren scroll used up
