@@ -31,12 +31,18 @@ namespace {
         int slots_remaining(const std::string&) const override { return -1; }
         int focus_points() const override { return 0; }
         bool arcane_bond_available() const override { return false; }
-        CastResult cast(const std::string& id, int actions, Character& caster, const std::vector<Character*>&,
+        CastResult cast(const std::string& id, int actions, Character& caster, const std::vector<Character*>& targets,
                         const std::string& = "") override {
             CastResult result;
-            result.ok = true;
             result.spell_id = id;
             result.actions = actions;
+            // Same rule as the official contract (spellcasting.h, test_contract.cpp):
+            // force barrage needs 1-3 actions and at least one target.
+            if (id == spell_id::kForceBarrage && (actions < 1 || actions > 3 || targets.empty())) {
+                result.error = "force barrage needs 1-3 actions and a target";
+                return result;
+            }
+            result.ok = true;
             result.lines = {caster.name() + " casts " + id + " (mock library)."};
             return result;
         }
@@ -49,6 +55,12 @@ namespace {
             return {};
         }
         void rest() override {}
+    };
+
+    // A plain target for the scroll test after the run.
+    class Dummy : public Character {
+    public:
+        Dummy() : Character("Training Dummy", 20, 15, 0, 0, 0, 0) {}
     };
 
 }
@@ -95,7 +107,8 @@ int main(int argc, char** argv) {
     if (sword >= 0) merisiel.use_item(static_cast<std::size_t>(sword));
     Wizard& ezren = *party.ezren;
     const int scroll = ezren.find_item("scroll of force barrage");
-    if (scroll >= 0) ezren.use_item(static_cast<std::size_t>(scroll), {{}, 1});
+    Dummy dummy;
+    if (scroll >= 0) ezren.use_item(static_cast<std::size_t>(scroll), {{&dummy}, 1});
     std::cout << "After using treasure: Merisiel Strikes " << merisiel.attacks().size() << ", Ezren scroll "
               << (ezren.find_item("scroll of force barrage") >= 0 ? "kept" : "used up") << "\n";
     return 0;

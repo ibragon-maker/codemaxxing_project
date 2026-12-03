@@ -258,7 +258,7 @@ classDiagram
 ```
 
 The integration driver (`part1_integration_main.cpp`) has its own smaller test-only `MockSpellCaster` that only
-answers Detect Magic and scrolls. Both mocks get replaced by `make_spellcaster()` once we have the library.
+answers Detect Magic and scrolls, and a `Dummy` target for the scroll. Both mocks get replaced by `make_spellcaster()` once we have the library.
 
 **My virtual functions, who overrides them, and where they get called through a base pointer or reference**
 
@@ -617,7 +617,7 @@ flowchart LR
     H -->|yes| I["use_item(sword)"]
     H -->|no| J{"Ezren has the scroll?"}
     I --> J
-    J -->|yes| K["use_item(scroll, 1 action)"]
+    J -->|yes| K["use_item(scroll, {dummy}, 1 action)"]
     J -->|no| L(["print result, return 0"])
     K --> L
 ```
@@ -643,4 +643,14 @@ flowchart LR
     C -->|no| D["result.error = mock refused the cast"]
     C -->|yes| E(["return result"])
     D --> E
+```
+
+### MockSpellCaster::cast (test only, part1_integration_main.cpp)
+```mermaid
+flowchart LR
+    A(["cast(id, actions, caster, targets)"]) --> B["store spell id and actions"]
+    B --> C{"force barrage with actions outside 1-3<br/>or no target?"}
+    C -->|yes| D(["return ok = false with an error"])
+    C -->|no| E["ok = true, one narration line"]
+    E --> F(["return result"])
 ```

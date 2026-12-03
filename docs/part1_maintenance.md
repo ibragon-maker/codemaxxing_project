@@ -15,8 +15,12 @@ other part owners. I didn't change any files from the other parts.
 2. **There is no combat entry point yet.** `GameState::start_combat` needs a Part 3 function like
    `bool(int room_id, GameState& state)`. My part already has what combat needs: `attacks()`,
    `attack_modifier()`, `damage_roll()`, `reaction()`, `start_turn()` and `raise_shield()`.
-3. **`libotari_spells` isn't in the repository.** `Party.cpp` (`make_party()`) needs it to link. Until we have
-   it, my test drivers use a mock that is labeled as test-only.
+3. **`libotari_spells` isn't in the repository.** `Party.cpp` (`make_party()`) needs it to link. It isn't in the
+   official supplied-code repo either (checked 2026-12-03: no `lib/` folder, releases or artifacts; the headers
+   there match ours exactly). We need to get it from the instructor. Until then, my test drivers use a mock that
+   is labeled as test-only.
+4. **`monsters.txt` and `spawns.txt` are missing too**, both from our repo and from the official supplied code.
+   Part 3 needs them.
 
 ## Things I noticed in Part 2 (I didn't change them)
 

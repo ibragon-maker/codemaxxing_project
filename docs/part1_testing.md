@@ -39,10 +39,40 @@ Optional sanitizer build: add `-fsanitize=address,undefined -g` to the first com
 
 Full outputs: `docs/evidence/part1_test_seed1.txt`, `docs/evidence/part1_integration_seed7.txt`.
 
-**Still to run:** the same commands with `g++ -Wall -Wextra` on the course Ubuntu server (the grading compiler),
-and a run with the real `libotari_spells` instead of the mocks.
+### Re-run on 2026-12-03 on the Ubuntu server (g++ 13.3, `-std=c++17 -Wall -Wextra`)
+
+| Run | Result |
+|---|---|
+| `part1_test 1` | 67 passed, 0 failed, no warnings |
+| `part1_test 1` with `-g -fsanitize=address,undefined` | 67 passed, 0 failed, no sanitizer errors |
+| `part1_integration 7` | same output as `docs/evidence/part1_integration_seed7.txt` (Victory, 4634 cp, Areas 1–11 cleared) |
+
+## Checked against the official supplied code
+
+I cloned https://github.com/1437-TCCD-Templates/project-supplied-code (branch `main`, commit `1686680`) into a
+separate folder and compared it with our repo.
+
+- `character.h`, `dice.h` and `spellcasting.h` are byte-for-byte the same as ours (`diff` shows no change).
+- The repo has no `lib/` folder, no `libotari_spells.a`, no `monsters.txt` and no `spawns.txt`. It also has no
+  tags, no releases and no Actions artifacts (its only workflow builds the Doxygen pages). Its README lists
+  `lib/libotari_spells.a`, so the library has to come from the instructor.
+- `tests/test_contract.cpp` and `examples/usage_example.cpp` compile with our headers. Linking stops because these
+  library functions are missing: `make_spellcaster`, `find_spell`, `all_spell_ids` and
+  `spellcasting_library_version`. So I could **not** run the contract tests or build `make_party()` with the real
+  library yet.
+- From the contract, Force Barrage needs 1–3 actions and at least one target. My integration driver used the
+  scroll with no target, which the real library would refuse. I fixed the driver to give Ezren a target, and the
+  driver's mock now refuses Force Barrage without a target, like the contract does.
+
+When we get the library, these are the commands (run from the supplied-code folder, then from our repo):
+
+```sh
+g++ -std=c++17 -Iinclude tests/test_contract.cpp -Llib -lotari_spells -o contract_tests && ./contract_tests
+g++ -std=c++17 -Wall -Wextra -Iinclude Item.cpp Player.cpp Party.cpp <your main>.cpp -L<lib dir> -lotari_spells
+```
 
 ## Stand-ins (not part of the shipped code)
 
-- `MockSpellCaster` in both drivers: the provided spell library is not in the repository yet.
+- `MockSpellCaster` in both drivers: the compiled spell library isn't in our repo or in the official supplied
+  code.
 - `start_combat` in the integration driver wins every fight; Part 3's combat is not on `integration` yet.
