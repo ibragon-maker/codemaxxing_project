@@ -1,0 +1,12 @@
+# Monster placement by room (Level 1 only). room_id matches rooms.txt, monster_id matches monsters.txt.
+# Fields: room_id|monster_id|count|notes
+# Lines starting with # are comments.
+# Notes describe starting behavior only; the project uses no positioning.
+# Area 11: the guide's text calls for two kobold warriors and the trapmaster, though its warrior stat block is headed "(3)". This file uses two.
+1|giant_rat|4|emerge from the hole in the east wall after each hero has acted once
+3|giant_spider|1|waits in its lair until a web is touched or a hero fails the Acrobatics check to cross the room
+5|skeleton_guard|4|already standing if the barricade in Area 4 was removed noisily; otherwise in coffins and each spends its first action to Stand
+5|zombie_shambler|1|already standing if the barricade in Area 4 was removed noisily; otherwise in a coffin and spends its first action to Stand
+7|kobold_warrior|4|attack when the party enters; roll initiative once for the group
+11|kobold_warrior|2|roll initiative separately from the trapmaster; block the spiral staircase on their first turn
+11|kobold_trapmaster|1|two spike traps are already laid; spends all of round 1 laying the third, then attacks with thrown spears
