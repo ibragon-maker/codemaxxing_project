@@ -45,6 +45,7 @@ otari::Character   (provided)
 | `UseContext` (struct), `UseResult` (enum) | Targets/actions for `use()`, and whether the item stays or is used up | My design choice |
 | `ReactionTrigger` (enum) | Enemy ranged Strike, Quick Trap, incoming damage | Rules Adaptations ("Hero reactions") |
 | `Party` (struct) | Holds the four heroes; `make_party()` builds them with the real spell library | — |
+| `MockSpellCaster`, `Dummy` (test only) | Stand-in for the spell library and a plain target, only inside my test drivers | — |
 
 **Data files.** Part 1 doesn't read `rooms.txt`, `monsters.txt` or `spawns.txt`. I typed the hero data in by hand
 from the pregen sheets, and the item effects come from the Level 1 pages of the GM Guide. Part 2 (`Room.cpp`)
@@ -194,6 +195,8 @@ Party make_party();                              // needs libotari_spells to lin
 ```cpp
 otari::Character(std::string name, int max_hp, int base_ac, int perception,
                  int fortitude, int reflex, int will);
+const std::string& name() const;  bool is_unconscious() const;
+int  perception_modifier() const;
 int  heal(int amount);
 int  modifier(Stat stat) const;
 void add_effect(StatusEffect effect);  bool has_effect(const std::string& name) const;

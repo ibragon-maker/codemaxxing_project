@@ -48,6 +48,7 @@ classDiagram
         -Shield* m_shield
         -int m_xp, m_coins_cp
         -bool m_reaction_ready
+        +const char* kRaisedShield$
         #Player(HeroSheet sheet)
         #shield_block(ReactionEvent) ReactionResult
         #spend_reaction() bool
@@ -116,17 +117,23 @@ classDiagram
         -int m_item_bonus
         +use(Player, UseContext) UseResult
         +describe() string
+        +base_weapon() string
+        +item_bonus() int
     }
     class Armor {
         -int m_ac_item_bonus
         +use(Player, UseContext) UseResult
         +describe() string
+        +ac_item_bonus() int
     }
     class Shield {
         -int m_hardness, m_max_hp, m_hp, m_broken_threshold
         +use(Player, UseContext) UseResult
         +describe() string
         +block(int damage) int
+        +hardness() int
+        +hp() int
+        +max_hp() int
         +is_broken() bool
         +is_destroyed() bool
     }
@@ -140,6 +147,7 @@ classDiagram
     class SpellScroll {
         -string m_spell_id
         +use(Player, UseContext) UseResult
+        +spell_id() string
     }
     class Equipment {
         +use(Player, UseContext) UseResult
@@ -204,6 +212,17 @@ classDiagram
         <<provided library>>
         +cast_from_scroll(...) CastResult
     }
+    class MockSpellCaster {
+        <<test only, part1_main.cpp>>
+        +bool succeed
+        +int scroll_casts
+        +cast(...) CastResult [override]
+        +cast_from_scroll(...) CastResult [override]
+    }
+    class Dummy {
+        <<test only, part1_main.cpp>>
+        +Dummy()
+    }
 
     Character <|-- Hero
     Hero <|-- Player
@@ -234,7 +253,12 @@ classDiagram
     Party *-- Cleric
     Party *-- Rogue
     Party *-- Wizard
+    SpellCaster <|-- MockSpellCaster
+    Character <|-- Dummy
 ```
+
+The integration driver (`part1_integration_main.cpp`) has its own smaller test-only `MockSpellCaster` that only
+answers Detect Magic and scrolls. Both mocks get replaced by `make_spellcaster()` once we have the library.
 
 **My virtual functions, who overrides them, and where they get called through a base pointer or reference**
 
@@ -435,19 +459,188 @@ flowchart LR
     D -->|no| B
 ```
 
-### Small helpers (one or two lines, so no chart)
+### Player::add_xp
+```mermaid
+flowchart LR
+    A(["add_xp(amount)"]) --> B{"amount > 0?"}
+    B -->|yes| C["xp += amount"]
+    B -->|no| D(["done"])
+    C --> D
+```
+
+### Player::spend_reaction
+```mermaid
+flowchart LR
+    A(["spend_reaction()"]) --> B{"reaction ready?"}
+    B -->|no| C(["return false"])
+    B -->|yes| D["reaction ready = false"]
+    D --> E(["return true"])
+```
+
+### Player::raise_shield
+```mermaid
+flowchart LR
+    A(["raise_shield()"]) --> B{"has a shield?"}
+    B -->|no| C(["return false"])
+    B -->|yes| D["result = shield->use(*this, {})"]
+    D --> E(["return result == Used"])
+```
+
+### Player::start_turn
+```mermaid
+flowchart LR
+    A(["start_turn()"]) --> B["remove the Raised Shield effect"]
+    B --> C["reaction ready = true"]
+    C --> D(["done"])
+```
+
+### Player::take_coins
+```mermaid
+flowchart LR
+    A(["take_coins()"]) --> B["coins = stored coins"]
+    B --> C["stored coins = 0"]
+    C --> D(["return coins"])
+```
+
+### Player::add_item(unique_ptr) and Player::equip_shield
+```mermaid
+flowchart LR
+    A(["add_item(item)"]) --> B{"item not null?"}
+    B -->|yes| C["push into inventory"]
+    B -->|no| D(["done"])
+    C --> D
+    E(["equip_shield(shield)"]) --> F["m_shield = shield.get()"]
+    F --> G["push the shield into inventory"]
+    G --> H(["done"])
+```
+
+### Player::add_gear
+```mermaid
+flowchart LR
+    A(["add_gear(names)"]) --> B{"another name?"}
+    B -->|yes| C["push Equipment(name) into inventory"]
+    C --> B
+    B -->|no| D(["done"])
+```
+
+### Player::reaction (base version)
+```mermaid
+flowchart LR
+    A(["reaction(event)"]) --> B["result: not used"]
+    B --> C["damage_to_take = incoming damage"]
+    C --> D(["return result"])
+```
+
+### Fighter::assurance and Wizard::assurance
+```mermaid
+flowchart LR
+    A(["assurance(skill)"]) --> B{"lowercase(skill) is Athletics (Fighter)<br/>or Arcana (Wizard)?"}
+    B -->|yes| C(["return 13"])
+    B -->|no| D(["return 0"])
+```
+
+### Weapon::describe and Shield::describe
+```mermaid
+flowchart LR
+    A(["Weapon::describe()"]) --> B{"item bonus > 0?"}
+    B -->|yes| C(["name + item bonus text"])
+    B -->|no| D(["name"])
+    E(["Shield::describe()"]) --> F["name + hardness + HP / max HP"]
+    F --> G{"is_broken()?"}
+    G -->|yes| H["add ', broken'"]
+    G -->|no| I(["return text"])
+    H --> I
+```
+
+### Shield::is_broken
+```mermaid
+flowchart LR
+    A(["is_broken()"]) --> B{"HP <= broken threshold?"}
+    B -->|yes| C(["true"])
+    B -->|no| D{"HP <= 0 (destroyed)?"}
+    D -->|yes| C
+    D -->|no| E(["false"])
+```
+
+### Armor::use and Equipment::use
+```mermaid
+flowchart LR
+    A(["use(owner, context)"]) --> B["print why it can't be used<br/>(armor is already on the sheet / no use here)"]
+    B --> C(["NotUsable"])
+```
+
+### Hero sheets and spell configs (valeros_sheet ... ezren_sheet, spell_config)
+```mermaid
+flowchart LR
+    A(["*_sheet() / spell_config()"]) --> B["make an empty HeroSheet / SpellcasterConfig"]
+    B --> C["fill name, numbers and lists<br/>from the pregen sheet"]
+    C --> D(["return it"])
+```
+
+### Helpers in Player.cpp: lowercase and is_physical
+```mermaid
+flowchart LR
+    A(["lowercase(text)"]) --> B{"another character?"}
+    B -->|yes| C["tolower(character)"]
+    C --> B
+    B -->|no| D(["return text"])
+    E(["is_physical(type)"]) --> F{"Bludgeoning, Piercing<br/>or Slashing?"}
+    F -->|yes| G(["true"])
+    F -->|no| H(["false"])
+```
+
+### Test driver: check_that and main (part1_main.cpp)
+```mermaid
+flowchart LR
+    A(["main(argc, argv)"]) --> B["seed = argv[1] or 1<br/>dice().seed(seed)"]
+    B --> C["build the party with MockSpellCaster<br/>for Kyra and Ezren"]
+    C --> D["run each test section,<br/>calling check_that(condition, text)"]
+    D --> E["print passed / failed totals"]
+    E --> F{"any failed?"}
+    F -->|yes| G(["return 1"])
+    F -->|no| H(["return 0"])
+    I(["check_that(condition, text)"]) --> J{"condition?"}
+    J -->|yes| K["passed++, print [pass]"]
+    J -->|no| L["failed++, print [FAIL]"]
+```
+
+### Integration driver: main (part1_integration_main.cpp)
+```mermaid
+flowchart LR
+    A(["main(argc, argv)"]) --> B["seed and rooms path from args<br/>dice().seed(seed)"]
+    B --> C["build the party (mock library)"]
+    C --> D["state.party = heroes()<br/>add every hero's take_coins()"]
+    D --> E["state.start_combat = stand-in<br/>(wins; Area 3 web leaves hero stuck)"]
+    E --> F["explore(load_rooms(path), state)"]
+    F --> G["print ending, coins, cleared rooms,<br/>each hero and inventory"]
+    G --> H{"Merisiel has the +1 shortsword?"}
+    H -->|yes| I["use_item(sword)"]
+    H -->|no| J{"Ezren has the scroll?"}
+    I --> J
+    J -->|yes| K["use_item(scroll, 1 action)"]
+    J -->|no| L(["print result, return 0"])
+    K --> L
+```
+
+### Functions with no chart (one line, no branch)
 
 | Function | What it does |
 |---|---|
-| `Player::start_turn` | removes the Raised Shield effect, readies the reaction |
-| `Player::raise_shield` | `false` without a shield, else `shield->use(*this, {}) == Used` |
-| `Player::spend_reaction` | `false` if already spent, else marks it spent |
-| `Player::take_coins` | returns the sheet's coins once, then 0 |
-| `Player::add_xp` | adds positive amounts only |
 | `Player::attack_modifier` | printed bonus + `modifier(Stat::Attack)` |
 | `Cleric::reaction` | `return shield_block(event)` |
-| `Fighter::assurance`, `Wizard::assurance` | 13 for Athletics / Arcana, else 0 |
 | `Rogue::trap_bonus` | returns 1 |
-| `Armor::use`, `Equipment::use` | print a message, `NotUsable` |
-| `Cleric::spell_config`, `Wizard::spell_config` | fill a `SpellcasterConfig` from the sheet (section 6 of the analysis) |
-| getters (`name`, `value_cp`, `hardness`, `xp`, ...) | return a member |
+| `Rogue::set_surprise_attack`, `Player::set_spellcaster`, `Player::add_attack` | store the argument |
+| `Item::describe`, `Armor::describe`, `Consumable::describe` | build one string |
+| `Party::heroes`, `Party::players` | return the four pointers |
+| getters (`name`, `value_cp`, `base_weapon`, `item_bonus`, `ac_item_bonus`, `hardness`, `hp`, `max_hp`, `spell_id`, `xp`, `speed_feet`, ...) | return a member |
+| `MockSpellCaster` methods other than `cast` (test only) | return a fixed answer, or call `cast` |
+
+### MockSpellCaster::cast (test only, part1_main.cpp)
+```mermaid
+flowchart LR
+    A(["cast(id, actions, ...)"]) --> B["result.ok = succeed<br/>store spell id and actions"]
+    B --> C{"succeed?"}
+    C -->|no| D["result.error = mock refused the cast"]
+    C -->|yes| E(["return result"])
+    D --> E
+```
