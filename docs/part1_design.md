@@ -19,369 +19,27 @@ Notation:
 
 ### 1.1 Characters
 
-```mermaid
-classDiagram
-    direction TB
-
-    class Character {
-        <<provided>>
-        +~Character() «virtual»
-        +name() string
-        +hp() int
-        +armor_class() int
-        +perception_modifier() int
-        +save_modifier(SaveType) int
-        +modifier(Stat stat) int
-        +take_damage(int amount, DamageType type) int «virtual»
-        +immune(DamageType) bool «virtual»
-        +resistance(DamageType) int «virtual»
-        +weakness(DamageType) int «virtual»
-        +is_undead() bool «virtual»
-        +heal(int amount) int
-        +add_effect(StatusEffect)
-        +add_condition(Condition, int, string, int)
-        +describe() string «virtual»
-    }
-
-    class Hero {
-        <<abstract>>
-        +skill_modifier(string skill) int*
-        +assurance(string skill) int «virtual»
-        +trap_bonus() int «virtual»
-        +magic() SpellCaster «virtual»
-        +add_item(string item)*
-        +add_xp(int amount)*
-    }
-
-    class Player {
-        <<abstract>>
-        -int m_speed_feet
-        -AbilityScores m_abilities
-        -map~string,int~ m_skills
-        -vector~Attack~ m_attacks
-        -vector~unique_ptr~Item~~ m_inventory
-        -unique_ptr~SpellCaster~ m_caster
-        -Shield* m_shield
-        -int m_xp
-        -int m_coins_cp
-        -bool m_reaction_ready
-        +const char* kRaisedShield$
-        #Player(HeroSheet sheet)
-        #shield_block(ReactionEvent event) ReactionResult
-        #spend_reaction() bool
-        #equip_shield(unique_ptr~Shield~ shield)
-        #add_gear(vector~string~ names)
-        +skill_modifier(string skill) int «override»
-        +magic() SpellCaster «override»
-        +add_item(string item) «override»
-        +add_xp(int amount) «override»
-        +bonus_damage(Character target, Attack attack) int «virtual»
-        +reaction(ReactionEvent event) ReactionResult «virtual»
-        +attack_modifier(Attack attack) int
-        +damage_roll(Attack attack, Character target, Degree degree) int
-        +start_turn()
-        +reaction_ready() bool
-        +raise_shield() bool
-        +speed_feet() int
-        +abilities() AbilityScores
-        +attacks() vector~Attack~
-        +find_attack(string name) Attack
-        +add_attack(Attack attack)
-        +xp() int
-        +take_coins() int
-        +add_item(unique_ptr~Item~ item)
-        +use_item(size_t index, UseContext context) UseResult
-        +find_item(string name) int
-        +inventory() vector~unique_ptr~Item~~
-        +shield() Shield
-        +set_spellcaster(unique_ptr~SpellCaster~ caster)
-    }
-
-    class Fighter {
-        +Fighter()
-        +assurance(string skill) int «override»
-        +reaction(ReactionEvent event) ReactionResult «override»
-    }
-    class Cleric {
-        +Cleric(unique_ptr~SpellCaster~ caster)
-        +reaction(ReactionEvent event) ReactionResult «override»
-        +spell_config()$ SpellcasterConfig
-    }
-    class Rogue {
-        -bool m_surprise_attack
-        +Rogue()
-        +trap_bonus() int «override»
-        +bonus_damage(Character target, Attack attack) int «override»
-        +set_surprise_attack(bool active)
-    }
-    class Wizard {
-        +Wizard(unique_ptr~SpellCaster~ caster)
-        +assurance(string skill) int «override»
-        +spell_config()$ SpellcasterConfig
-    }
-
-    class Party {
-        +unique_ptr~Fighter~ valeros
-        +unique_ptr~Cleric~ kyra
-        +unique_ptr~Rogue~ merisiel
-        +unique_ptr~Wizard~ ezren
-        +heroes() vector~Hero*~
-        +players() vector~Player*~
-    }
-
-    class Dummy {
-        <<test only>>
-        +Dummy()
-    }
-
-    Character <|-- Hero
-    Hero <|-- Player
-    Player <|-- Fighter
-    Player <|-- Cleric
-    Player <|-- Rogue
-    Player <|-- Wizard
-    Character <|-- Dummy
-    Party *-- "1" Fighter : valeros
-    Party *-- "1" Cleric : kyra
-    Party *-- "1" Rogue : merisiel
-    Party *-- "1" Wizard : ezren
-```
+![1.1 Characters](diagrams/part1/01-1-1-characters.svg)
 
 `Fighter`, `Cleric`, `Rogue` and `Wizard` are Valeros, Kyra, Merisiel and Ezren. `Dummy` is a test-only target
 in `part1_main.cpp`.
 
 ### 1.2 Items and Inventory
 
-```mermaid
-classDiagram
-    direction TB
-
-    class Player {
-        «see 1.1 Characters»
-    }
-
-    class Item {
-        <<abstract>>
-        -string m_name
-        -int m_value_cp
-        +Item(string name, int value_cp)
-        +~Item() «virtual»
-        +use(Player owner, UseContext context) UseResult*
-        +describe() string «virtual»
-        +name() string
-        +value_cp() int
-    }
-    class Weapon {
-        -string m_base_weapon
-        -int m_item_bonus
-        +Weapon(string name, string base_weapon, int item_bonus, int value_cp)
-        +use(Player owner, UseContext context) UseResult «override»
-        +describe() string «override»
-        +base_weapon() string
-        +item_bonus() int
-    }
-    class Armor {
-        -int m_ac_item_bonus
-        +Armor(string name, int ac_item_bonus)
-        +use(Player owner, UseContext context) UseResult «override»
-        +describe() string «override»
-        +ac_item_bonus() int
-    }
-    class Shield {
-        -int m_hardness
-        -int m_max_hp
-        -int m_hp
-        -int m_broken_threshold
-        +Shield(string name, int hardness, int max_hp, int broken_threshold)
-        +use(Player owner, UseContext context) UseResult «override»
-        +describe() string «override»
-        +block(int damage) int
-        +hardness() int
-        +hp() int
-        +max_hp() int
-        +is_broken() bool
-        +is_destroyed() bool
-    }
-    class Consumable {
-        <<abstract>>
-        +describe() string «override»
-    }
-    class HealingPotion {
-        +HealingPotion()
-        +use(Player owner, UseContext context) UseResult «override»
-    }
-    class SpellScroll {
-        -string m_spell_id
-        +SpellScroll(string name, string spell_id)
-        +use(Player owner, UseContext context) UseResult «override»
-        +spell_id() string
-    }
-    class Equipment {
-        +use(Player owner, UseContext context) UseResult «override»
-    }
-
-    class UseContext {
-        +vector~Character*~ targets
-        +int actions
-    }
-    class UseResult {
-        <<enumeration>>
-        NotUsable
-        Used
-        UsedUp
-    }
-
-    Item <|-- Weapon
-    Item <|-- Armor
-    Item <|-- Shield
-    Item <|-- Consumable
-    Item <|-- Equipment
-    Consumable <|-- HealingPotion
-    Consumable <|-- SpellScroll
-    Player "1" *-- "0..*" Item : m_inventory
-    Player "1" --> "0..1" Shield : m_shield, Shield Block
-    Item ..> UseContext
-    Item ..> UseResult
-```
+![1.2 Items and Inventory](diagrams/part1/02-1-2-items-and-inventory.svg)
 
 `Consumable` and `Equipment` use `Item`'s constructor (`using Item::Item;`). `Consumable` stays abstract because it
 does not override `use`.
 
 ### 1.3 Supporting Classes
 
-```mermaid
-classDiagram
-    direction TB
-
-    class Player {
-        «see 1.1 Characters»
-    }
-
-    class Attack {
-        +string name
-        +int bonus
-        +string damage
-        +DamageType type
-        +vector~string~ traits
-        +bool ranged
-        +int range_feet
-        +int reload
-        +has_trait(string trait) bool
-    }
-    class AbilityScores {
-        +int strength
-        +int dexterity
-        +int constitution
-        +int intelligence
-        +int wisdom
-        +int charisma
-    }
-    class HeroSheet {
-        +string name
-        +int max_hp
-        +int ac
-        +int perception
-        +int fortitude
-        +int reflex
-        +int will
-        +int speed_feet
-        +AbilityScores abilities
-        +map~string,int~ skills
-        +vector~Attack~ attacks
-        +int coins_cp
-    }
-    class ReactionTrigger {
-        <<enumeration>>
-        EnemyRangedStrike
-        EnemyQuickTrap
-        IncomingDamage
-    }
-    class ReactionEvent {
-        +ReactionTrigger trigger
-        +Character* source
-        +int incoming_damage
-        +DamageType damage_type
-    }
-    class ReactionResult {
-        +bool used
-        +bool reactive_strike
-        +Attack strike_attack
-        +int damage_blocked
-        +int damage_to_take
-        +string text
-    }
-
-    Player "1" *-- "0..*" Attack : m_attacks
-    Player "1" *-- "1" AbilityScores : m_abilities
-    Player ..> HeroSheet : built from
-    Player ..> ReactionEvent
-    Player ..> ReactionResult
-    ReactionEvent --> ReactionTrigger
-```
+![1.3 Supporting Classes](diagrams/part1/03-1-3-supporting-classes.svg)
 
 These are structs, so every member is public.
 
 ### 1.4 Spellcasting
 
-```mermaid
-classDiagram
-    direction TB
-
-    class Player {
-        «see 1.1 Characters»
-    }
-    class Cleric {
-        «see 1.1 Characters»
-    }
-    class Wizard {
-        «see 1.1 Characters»
-    }
-    class SpellScroll {
-        «see 1.2 Items and Inventory»
-    }
-    class SpellcasterConfig {
-        <<provided>>
-    }
-
-    class SpellCaster {
-        <<provided, abstract>>
-        +~SpellCaster() «virtual»
-        +config() SpellcasterConfig*
-        +options() vector~CastOption~*
-        +can_cast(string spell_id, int actions) bool*
-        +slots_remaining(string spell_id) int*
-        +focus_points() int*
-        +arcane_bond_available() bool*
-        +cast(string spell_id, int actions, Character caster, vector~Character*~ targets, string option) CastResult*
-        +cast_from_scroll(string spell_id, int actions, Character caster, vector~Character*~ targets, string option) CastResult*
-        +cast_with_arcane_bond(string spell_id, int actions, Character caster, vector~Character*~ targets, string option) CastResult*
-        +rest()*
-    }
-
-    class MockSpellCaster {
-        <<test only>>
-        -SpellcasterConfig m_config
-        +bool succeed
-        +int scroll_casts
-        +MockSpellCaster(SpellcasterConfig config)
-        +config() SpellcasterConfig «override»
-        +options() vector~CastOption~ «override»
-        +can_cast(string spell_id, int actions) bool «override»
-        +slots_remaining(string spell_id) int «override»
-        +focus_points() int «override»
-        +arcane_bond_available() bool «override»
-        +cast(...) CastResult «override»
-        +cast_from_scroll(...) CastResult «override»
-        +cast_with_arcane_bond(...) CastResult «override»
-        +rest() «override»
-    }
-
-    SpellCaster <|-- MockSpellCaster
-    Player "1" *-- "0..1" SpellCaster : m_caster, only Kyra and Ezren
-    SpellScroll ..> SpellCaster : cast_from_scroll
-    Cleric ..> SpellcasterConfig : spell_config
-    Wizard ..> SpellcasterConfig : spell_config
-```
+![1.4 Spellcasting](diagrams/part1/04-1-4-spellcasting.svg)
 
 `MockSpellCaster` is the mock in `part1_main.cpp`. `part1_integration_main.cpp` has a smaller one that only handles
 Detect Magic and scrolls. Both are replaced by `make_spellcaster()` once we have the library.
@@ -420,347 +78,97 @@ Free functions: `make_item(name)` in `Item.cpp` and `make_party()` in `Party.cpp
 Every function with a branch, a loop or several steps has a flowchart. One-line functions are in the table at the end.
 
 ### Player::skill_modifier
-```mermaid
-flowchart LR
-    A(["skill_modifier(skill)"]) --> B["key = lowercase(skill)"]
-    B --> C{"key == perception?"}
-    C -->|yes| D(["return perception_modifier()"])
-    C -->|no| E{"skill on the sheet?"}
-    E -->|yes| F["base = sheet value"]
-    E -->|no| G["base = 0"]
-    F --> H["add modifier(Athletics) for athletics,<br/>else modifier(Skills)"]
-    G --> H
-    H --> I(["return total"])
-```
+![Player::skill_modifier](diagrams/part1/05-player-skill-modifier.svg)
 
 ### Player::add_item(string) and make_item
-```mermaid
-flowchart LR
-    A(["add_item(name)"]) --> B["make_item(name)"]
-    B --> C{"name?"}
-    C -->|healing potion| D["HealingPotion"]
-    C -->|scroll of force barrage| E["SpellScroll(force_barrage)"]
-    C -->|+1 shortsword / emerald-pommel shortsword| F["Weapon(base Shortsword, +1 / +0)"]
-    C -->|ring, bowl, lion shield, emerald| G["Equipment with gp value"]
-    C -->|anything else| H["Equipment, no effect"]
-    D --> I["push into inventory, print who took it"]
-    E --> I
-    F --> I
-    G --> I
-    H --> I
-    I --> J(["done"])
-```
+![Player::add_item(string) and make_item](diagrams/part1/06-player-add-item-string-and-make-item.svg)
 
 ### Player::use_item
-```mermaid
-flowchart LR
-    A(["use_item(index, context)"]) --> B{"index < inventory size?"}
-    B -->|no| C(["print error, return NotUsable"])
-    B -->|yes| D["result = inventory[index]->use(*this, context)<br/>virtual call through Item"]
-    D --> E{"result == UsedUp?"}
-    E -->|yes| F["erase the item"]
-    E -->|no| G(["return result"])
-    F --> G
-```
+![Player::use_item](diagrams/part1/07-player-use-item.svg)
 
 ### Weapon::use
-```mermaid
-flowchart LR
-    A(["use(owner, context)"]) --> B{"owner has a Strike<br/>for the base weapon?"}
-    B -->|no| C(["NotUsable"])
-    B -->|yes| D{"item bonus 0 or<br/>already wielded?"}
-    D -->|yes| C
-    D -->|no| E["copy the base Strike,<br/>rename, bonus + item bonus"]
-    E --> F["owner.add_attack(strike)"]
-    F --> G(["Used"])
-```
+![Weapon::use](diagrams/part1/08-weapon-use.svg)
 
 ### Shield::use (Raise a Shield)
-```mermaid
-flowchart LR
-    A(["use(owner, context)"]) --> B{"shield broken?"}
-    B -->|yes| C(["NotUsable"])
-    B -->|no| D["add effect Raised Shield:<br/>+2 circumstance AC"]
-    D --> E(["Used"])
-```
+![Shield::use (Raise a Shield)](diagrams/part1/09-shield-use-raise-a-shield.svg)
 
 ### Shield::block
-```mermaid
-flowchart LR
-    A(["block(damage)"]) --> B{"damage > 0?"}
-    B -->|no| C(["return 0"])
-    B -->|yes| D["leftover = max(0, damage - hardness)"]
-    D --> E["shield HP -= leftover (not below 0)"]
-    E --> F(["return leftover"])
-```
+![Shield::block](diagrams/part1/10-shield-block.svg)
 
 ### HealingPotion::use
-```mermaid
-flowchart LR
-    A(["use(owner, context)"]) --> B["target = first target, or the owner"]
-    B --> C{"exactly one valid target?"}
-    C -->|no| D(["NotUsable"])
-    C -->|yes| E["target.heal(roll 1d8)"]
-    E --> F(["UsedUp"])
-```
+![HealingPotion::use](diagrams/part1/11-healingpotion-use.svg)
 
 ### SpellScroll::use
-```mermaid
-flowchart LR
-    A(["use(owner, context)"]) --> B{"owner.magic() exists?"}
-    B -->|no| C(["NotUsable, scroll kept"])
-    B -->|yes| D["cast_from_scroll(spell, actions,<br/>owner, targets)"]
-    D --> E{"result.ok?"}
-    E -->|yes| F(["UsedUp"])
-    E -->|no| C
-```
+![SpellScroll::use](diagrams/part1/12-spellscroll-use.svg)
 
 ### Player::shield_block
-```mermaid
-flowchart LR
-    A(["shield_block(event)"]) --> B["damage_to_take = incoming damage"]
-    B --> C{"incoming damage, physical,<br/>shield not broken, shield raised,<br/>reaction ready?"}
-    C -->|no| D(["return: not used"])
-    C -->|yes| E["spend reaction<br/>damage_to_take = shield.block(damage)<br/>damage_blocked = damage - damage_to_take"]
-    E --> F{"shield broken now?"}
-    F -->|yes| G["lower the shield"]
-    F -->|no| H(["return result"])
-    G --> H
-```
+![Player::shield_block](diagrams/part1/13-player-shield-block.svg)
 
 ### Fighter::reaction
-```mermaid
-flowchart LR
-    A(["reaction(event)"]) --> B{"ranged Strike or Quick Trap?"}
-    B -->|no| C(["return shield_block(event)"])
-    B -->|yes| D{"source conscious, melee Strike,<br/>reaction ready?"}
-    D -->|no| E(["return: not used"])
-    D -->|yes| F["spend reaction<br/>reactive_strike = true<br/>strike_attack = first melee Strike"]
-    F --> G(["return result"])
-```
+![Fighter::reaction](diagrams/part1/14-fighter-reaction.svg)
 
 ### Rogue::bonus_damage
-```mermaid
-flowchart LR
-    A(["bonus_damage(target, attack)"]) --> B{"ranged, agile or finesse?"}
-    B -->|no| C(["return 0"])
-    B -->|yes| D{"target off-guard or<br/>Surprise Attack active?"}
-    D -->|no| C
-    D -->|yes| E(["return roll 1d6"])
-```
+![Rogue::bonus_damage](diagrams/part1/15-rogue-bonus-damage.svg)
 
 ### Player::damage_roll
-```mermaid
-flowchart LR
-    A(["damage_roll(attack, target, degree)"]) --> B{"hit or critical?"}
-    B -->|no| C(["return 0"])
-    B -->|yes| D["parse damage; Runic Weapon doubles the dice"]
-    D --> E["roll dice + bonus + modifier(Damage)<br/>+ bonus_damage(target, attack) (virtual)"]
-    E --> F["at least 1"]
-    F --> G{"critical?"}
-    G -->|no| H(["return total"])
-    G -->|yes| I["total x 2, then add each deadly die"]
-    I --> H
-```
+![Player::damage_roll](diagrams/part1/16-player-damage-roll.svg)
 
 ### Player constructor and hero constructors
-```mermaid
-flowchart LR
-    A(["Fighter() / Cleric(caster) / Rogue() / Wizard(caster)"]) --> B["build HeroSheet from the pregen sheet"]
-    B --> C["Player(sheet): Hero/Character get HP, AC,<br/>Perception, saves; store speed, abilities,<br/>skills, Strikes, coins"]
-    C --> D["add weapons and armor"]
-    D --> E{"has a shield?<br/>(Fighter, Cleric)"}
-    E -->|yes| F["equip_shield"]
-    E -->|no| G["add plain gear"]
-    F --> G
-    G --> H{"caster?<br/>(Cleric, Wizard)"}
-    H -->|yes| I["set_spellcaster(caster)"]
-    H -->|no| J(["done"])
-    I --> J
-```
+![Player constructor and hero constructors](diagrams/part1/17-player-constructor-and-hero-constructors.svg)
 
 ### make_party
-```mermaid
-flowchart LR
-    A(["make_party()"]) --> B["Fighter()"]
-    B --> C["Cleric(make_spellcaster(Cleric::spell_config()))"]
-    C --> D["Rogue()"]
-    D --> E["Wizard(make_spellcaster(Wizard::spell_config()))"]
-    E --> F(["return party"])
-```
+![make_party](diagrams/part1/18-make-party.svg)
 
 ### Player::find_attack / find_item
-```mermaid
-flowchart LR
-    A(["find_attack(name) / find_item(name)"]) --> B{"another entry?"}
-    B -->|no| C(["nullptr / -1"])
-    B -->|yes| D{"names match?<br/>(find_attack ignores case)"}
-    D -->|yes| E(["return it / its index"])
-    D -->|no| B
-```
+![Player::find_attack / find_item](diagrams/part1/19-player-find-attack-find-item.svg)
 
 ### Player::add_xp
-```mermaid
-flowchart LR
-    A(["add_xp(amount)"]) --> B{"amount > 0?"}
-    B -->|yes| C["xp += amount"]
-    B -->|no| D(["done"])
-    C --> D
-```
+![Player::add_xp](diagrams/part1/20-player-add-xp.svg)
 
 ### Player::spend_reaction
-```mermaid
-flowchart LR
-    A(["spend_reaction()"]) --> B{"reaction ready?"}
-    B -->|no| C(["return false"])
-    B -->|yes| D["reaction ready = false"]
-    D --> E(["return true"])
-```
+![Player::spend_reaction](diagrams/part1/21-player-spend-reaction.svg)
 
 ### Player::raise_shield
-```mermaid
-flowchart LR
-    A(["raise_shield()"]) --> B{"has a shield?"}
-    B -->|no| C(["return false"])
-    B -->|yes| D["result = shield->use(*this, {})"]
-    D --> E(["return result == Used"])
-```
+![Player::raise_shield](diagrams/part1/22-player-raise-shield.svg)
 
 ### Player::start_turn
-```mermaid
-flowchart LR
-    A(["start_turn()"]) --> B["remove the Raised Shield effect"]
-    B --> C["reaction ready = true"]
-    C --> D(["done"])
-```
+![Player::start_turn](diagrams/part1/23-player-start-turn.svg)
 
 ### Player::take_coins
-```mermaid
-flowchart LR
-    A(["take_coins()"]) --> B["coins = stored coins"]
-    B --> C["stored coins = 0"]
-    C --> D(["return coins"])
-```
+![Player::take_coins](diagrams/part1/24-player-take-coins.svg)
 
 ### Player::add_item(unique_ptr) and Player::equip_shield
-```mermaid
-flowchart LR
-    A(["add_item(item)"]) --> B{"item not null?"}
-    B -->|yes| C["push into inventory"]
-    B -->|no| D(["done"])
-    C --> D
-    E(["equip_shield(shield)"]) --> F["m_shield = shield.get()"]
-    F --> G["push the shield into inventory"]
-    G --> H(["done"])
-```
+![Player::add_item(unique_ptr) and Player::equip_shield](diagrams/part1/25-player-add-item-unique-ptr-and-player-equip-s.svg)
 
 ### Player::add_gear
-```mermaid
-flowchart LR
-    A(["add_gear(names)"]) --> B{"another name?"}
-    B -->|yes| C["push Equipment(name) into inventory"]
-    C --> B
-    B -->|no| D(["done"])
-```
+![Player::add_gear](diagrams/part1/26-player-add-gear.svg)
 
 ### Player::reaction (base version)
-```mermaid
-flowchart LR
-    A(["reaction(event)"]) --> B["result: not used"]
-    B --> C["damage_to_take = incoming damage"]
-    C --> D(["return result"])
-```
+![Player::reaction (base version)](diagrams/part1/27-player-reaction-base-version.svg)
 
 ### Fighter::assurance and Wizard::assurance
-```mermaid
-flowchart LR
-    A(["assurance(skill)"]) --> B{"lowercase(skill) is Athletics (Fighter)<br/>or Arcana (Wizard)?"}
-    B -->|yes| C(["return 13"])
-    B -->|no| D(["return 0"])
-```
+![Fighter::assurance and Wizard::assurance](diagrams/part1/28-fighter-assurance-and-wizard-assurance.svg)
 
 ### Weapon::describe and Shield::describe
-```mermaid
-flowchart LR
-    A(["Weapon::describe()"]) --> B{"item bonus > 0?"}
-    B -->|yes| C(["name + item bonus text"])
-    B -->|no| D(["name"])
-    E(["Shield::describe()"]) --> F["name + hardness + HP / max HP"]
-    F --> G{"is_broken()?"}
-    G -->|yes| H["add ', broken'"]
-    G -->|no| I(["return text"])
-    H --> I
-```
+![Weapon::describe and Shield::describe](diagrams/part1/29-weapon-describe-and-shield-describe.svg)
 
 ### Shield::is_broken
-```mermaid
-flowchart LR
-    A(["is_broken()"]) --> B{"HP <= broken threshold?"}
-    B -->|yes| C(["true"])
-    B -->|no| D{"HP <= 0 (destroyed)?"}
-    D -->|yes| C
-    D -->|no| E(["false"])
-```
+![Shield::is_broken](diagrams/part1/30-shield-is-broken.svg)
 
 ### Armor::use and Equipment::use
-```mermaid
-flowchart LR
-    A(["use(owner, context)"]) --> B["print why it can't be used<br/>(armor is already on the sheet / no use here)"]
-    B --> C(["NotUsable"])
-```
+![Armor::use and Equipment::use](diagrams/part1/31-armor-use-and-equipment-use.svg)
 
 ### Hero sheets and spell configs (valeros_sheet ... ezren_sheet, spell_config)
-```mermaid
-flowchart LR
-    A(["*_sheet() / spell_config()"]) --> B["make an empty HeroSheet / SpellcasterConfig"]
-    B --> C["fill name, numbers and lists<br/>from the pregen sheet"]
-    C --> D(["return it"])
-```
+![Hero sheets and spell configs (valeros_sheet ... ezren_sheet, spell_config)](diagrams/part1/32-hero-sheets-and-spell-configs-valeros-sheet-e.svg)
 
 ### Helpers in Player.cpp: lowercase and is_physical
-```mermaid
-flowchart LR
-    A(["lowercase(text)"]) --> B{"another character?"}
-    B -->|yes| C["tolower(character)"]
-    C --> B
-    B -->|no| D(["return text"])
-    E(["is_physical(type)"]) --> F{"Bludgeoning, Piercing<br/>or Slashing?"}
-    F -->|yes| G(["true"])
-    F -->|no| H(["false"])
-```
+![Helpers in Player.cpp: lowercase and is_physical](diagrams/part1/33-helpers-in-player-cpp-lowercase-and-is-physic.svg)
 
 ### Test driver: check_that and main (part1_main.cpp)
-```mermaid
-flowchart LR
-    A(["main(argc, argv)"]) --> B["seed = argv[1] or 1<br/>dice().seed(seed)"]
-    B --> C["build the party with MockSpellCaster<br/>for Kyra and Ezren"]
-    C --> D["run each test section,<br/>calling check_that(condition, text)"]
-    D --> E["print passed / failed totals"]
-    E --> F{"any failed?"}
-    F -->|yes| G(["return 1"])
-    F -->|no| H(["return 0"])
-    I(["check_that(condition, text)"]) --> J{"condition?"}
-    J -->|yes| K["passed++, print [pass]"]
-    J -->|no| L["failed++, print [FAIL]"]
-```
+![Test driver: check_that and main (part1_main.cpp)](diagrams/part1/34-test-driver-check-that-and-main-part1-main-cp.svg)
 
 ### Integration driver: main (part1_integration_main.cpp)
-```mermaid
-flowchart LR
-    A(["main(argc, argv)"]) --> B["seed and rooms path from args<br/>dice().seed(seed)"]
-    B --> C["build the party (mock library)"]
-    C --> D["state.party = heroes()<br/>add every hero's take_coins()"]
-    D --> E["state.start_combat = stand-in<br/>(wins; Area 3 web leaves hero stuck)"]
-    E --> F["explore(load_rooms(path), state)"]
-    F --> G["print ending, coins, cleared rooms,<br/>each hero and inventory"]
-    G --> H{"Merisiel has the +1 shortsword?"}
-    H -->|yes| I["use_item(sword)"]
-    H -->|no| J{"Ezren has the scroll?"}
-    I --> J
-    J -->|yes| K["use_item(scroll, {dummy}, 1 action)"]
-    J -->|no| L(["print result, return 0"])
-    K --> L
-```
+![Integration driver: main (part1_integration_main.cpp)](diagrams/part1/35-integration-driver-main-part1-integration-mai.svg)
 
 ### Functions with no chart (one line, no branch)
 
@@ -776,21 +184,7 @@ flowchart LR
 | `MockSpellCaster` methods other than `cast` (test only) | return a fixed answer, or call `cast` |
 
 ### MockSpellCaster::cast (test only, part1_main.cpp)
-```mermaid
-flowchart LR
-    A(["cast(id, actions, ...)"]) --> B["result.ok = succeed<br/>store spell id and actions"]
-    B --> C{"succeed?"}
-    C -->|no| D["result.error = mock refused the cast"]
-    C -->|yes| E(["return result"])
-    D --> E
-```
+![MockSpellCaster::cast (test only, part1_main.cpp)](diagrams/part1/36-mockspellcaster-cast-test-only-part1-main-cpp.svg)
 
 ### MockSpellCaster::cast (test only, part1_integration_main.cpp)
-```mermaid
-flowchart LR
-    A(["cast(id, actions, caster, targets)"]) --> B["store spell id and actions"]
-    B --> C{"force barrage with actions outside 1-3<br/>or no target?"}
-    C -->|yes| D(["return ok = false with an error"])
-    C -->|no| E["ok = true, one narration line"]
-    E --> F(["return result"])
-```
+![MockSpellCaster::cast (test only, part1_integration_main.cpp)](diagrams/part1/37-mockspellcaster-cast-test-only-part1-integrat.svg)
