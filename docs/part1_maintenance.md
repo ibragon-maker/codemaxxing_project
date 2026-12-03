@@ -19,8 +19,14 @@ other part owners. I didn't change any files from the other parts.
    official supplied-code repo either (checked 2026-12-03: no `lib/` folder, releases or artifacts; the headers
    there match ours exactly). We need to get it from the instructor. Until then, my test drivers use a mock that
    is labeled as test-only.
-4. **`monsters.txt` and `spawns.txt` are missing too**, both from our repo and from the official supplied code.
-   Part 3 needs them.
+4. **Data files (fixed 2026-12-03).** I added the official `monsters.txt` and `spawns.txt` to `data/` on
+   `part1-characters`, unchanged. The official `rooms.txt` is byte-for-byte the same as ours. Things Part 3 should
+   know when it reads them:
+   - Every `spawns.txt` monster id is in `monsters.txt`, and every room id is in `rooms.txt`.
+   - The damage, resistance and weakness names map to `otari::DamageType` by capitalizing them (`piercing` ->
+     `Piercing`). Two words are not damage types: `none` (the spider's web deals no damage) and `unconscious` (an
+     immunity of the undead).
+   - Area 11 has 2 kobold warriors, not 3.
 
 ## Things I noticed in Part 2 (I didn't change them)
 
@@ -29,6 +35,14 @@ other part owners. I didn't change any files from the other parts.
   to end it.
 - `Room.cpp` gives out `"lion shield (5 gp)"`, but the guide doesn't list hardness or HP for it. So I keep it as
   treasure (`Equipment`) instead of making up shield stats.
+
+## How the monster data fits my part
+
+- Monsters with a ranged Strike in `monsters.txt` (giant spider web, kobold warrior and trapmaster spears) and
+  the trapmaster's Quick Trap are the triggers for Valeros's Reactive Strike (`EnemyRangedStrike`,
+  `EnemyQuickTrap`).
+- The spike trap's DC 17 basic Reflex save is where Part 3 adds `trap_bonus()` for Merisiel.
+- Kobold Sneak Attack works against off-guard heroes, and Shield Block still applies to that physical damage.
 
 ## Decisions for the team
 

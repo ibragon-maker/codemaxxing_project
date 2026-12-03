@@ -53,7 +53,8 @@ I cloned https://github.com/1437-TCCD-Templates/project-supplied-code (branch `m
 separate folder and compared it with our repo.
 
 - `character.h`, `dice.h` and `spellcasting.h` are byte-for-byte the same as ours (`diff` shows no change).
-- The repo has no `lib/` folder, no `libotari_spells.a`, no `monsters.txt` and no `spawns.txt`. It also has no
+- The repo has no `lib/` folder, no `libotari_spells.a`, no `monsters.txt` and no `spawns.txt`. (I got the
+  official `monsters.txt`, `spawns.txt` and `rooms.txt` separately and checked them below.) It also has no
   tags, no releases and no Actions artifacts (its only workflow builds the Doxygen pages). Its README lists
   `lib/libotari_spells.a`, so the library has to come from the instructor.
 - `tests/test_contract.cpp` and `examples/usage_example.cpp` compile with our headers. Linking stops because these
@@ -70,6 +71,20 @@ When we get the library, these are the commands (run from the supplied-code fold
 g++ -std=c++17 -Iinclude tests/test_contract.cpp -Llib -lotari_spells -o contract_tests && ./contract_tests
 g++ -std=c++17 -Wall -Wextra -Iinclude Item.cpp Player.cpp Party.cpp <your main>.cpp -L<lib dir> -lotari_spells
 ```
+
+## Official data files (checked 2026-12-03)
+
+| Check | Result |
+|---|---|
+| Official `rooms.txt` vs `data/rooms.txt` on `part1-characters`, `integration` and `part2-navigation` | identical (same MD5) |
+| `data/monsters.txt`, `data/spawns.txt` copied in | identical to the official files (`cmp`) |
+| Fields per monster line | 17 on all 6 lines, as the header says |
+| `spawns.txt` ids | all 7 lines point to a room in `rooms.txt` and a monster in `monsters.txt` |
+| Damage names vs `otari::DamageType` | all map, except `none` (no damage) and `unconscious` (an immunity) |
+| `part1_test 1` and `part1_integration 7` after adding the files | 67 passed, 0 failed; integration output unchanged |
+
+Part 1 doesn't read these files itself (Part 2 reads `rooms.txt`, Part 3 will read `monsters.txt` and
+`spawns.txt`).
 
 ## Stand-ins (not part of the shipped code)
 

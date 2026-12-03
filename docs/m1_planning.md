@@ -27,8 +27,9 @@ pregen sheets, "sheet p. 2" is the stats page and "sheet p. 3" is the equipment 
 **Game end (project overview):** Victory when Area 11 is overcome, Defeat when all four heroes are
 unconscious, Retreat when the party leaves by the Area 1 stairs.
 
-**Things in the guide the team has to decide on (not decided yet):**
+**Unclear spots in the guide:**
 - Area 11: the text says "two kobold warriors" (p. 14) but the stat block is titled "Kobold Warriors (3)".
+  The provided `data/spawns.txt` settles this: it uses **two** (its header comment says so).
 - Area 5: the lion shield "can be used as a shield" (p. 9), but the guide gives no hardness or HP for it.
 - The healing potion says "see page 52 for details", which is outside the Level 1 pages. Page 8 already gives the
   effect (1d8 HP), so that is what is in scope.
@@ -41,7 +42,7 @@ unconscious, Retreat when the party leaves by the Area 1 stairs.
 | Giant spider | 3 | p. 8 | fangs + giant spider venom; web Strike (web trap, Escape DC 17) |
 | Skeleton guard | 5 | p. 9 | immunities (mental, poison, unconscious); resistances 5 (cold, electricity, fire, piercing, slashing) |
 | Zombie shambler | 5 | p. 9 | slow (2 actions, no reactions); weaknesses slashing 5, vitality 5 |
-| Kobold warrior | 7, 11 | pp. 11, 14–15 | spear melee/thrown; Scamper; Sneak Attack 1d4 |
+| Kobold warrior | 7 (×4), 11 (×2) | pp. 11, 14–15 | spear melee/thrown; Scamper; Sneak Attack 1d4 |
 | Kobold trapmaster | 11 | p. 15 | Quick Trap (spike trap); Scamper; Sneak Attack 1d6 |
 
 ### 1.3 Heroes and starting items (pregen sheets)
@@ -68,7 +69,8 @@ Items that cast a spell: *scroll of force barrage* (Area 10, p. 13).
 
 ### 1.5 Provided components (we use them, we don't build them)
 
-- Data files: `rooms.txt`, `monsters.txt`, `spawns.txt`
+- Data files, in `data/`: `rooms.txt` (Areas 1–11 and their exits), `monsters.txt` (the 6 Level 1 monster stat
+  blocks above) and `spawns.txt` (which monsters appear in Areas 1, 3, 5, 7 and 11, and how many)
 - The `Creature` header (`include/otari/character.h`, class `otari::Character`)
 - The dice header (`include/otari/dice.h`)
 - Part 4: the spellcasting library and its header (`include/otari/spellcasting.h`)
@@ -96,6 +98,8 @@ Items that cast a spell: *scroll of force barrage* (Area 10, p. 13).
 - Repository: https://github.com/ibragon-maker/codemaxxing_project
 - Branches: `part1-characters`, `part2-navigation`, `part3-combat`, and `integration`
 - `integration` has `include/otari/spellcasting.h`. The compiled library still has to be added.
+- `data/rooms.txt` is on `integration`. `data/monsters.txt` and `data/spawns.txt` are on `part1-characters` for
+  now, and they go to `integration` with that branch's PR.
 
 ## 4. Milestone calendar
 

@@ -1,0 +1,18 @@
+# Monster templates (Level 1 only: Areas 1-11).
+# Fields (17), delimited by |:
+# id|name|perception|senses|ac|fort|ref|will|hp|speed|immunities|resistances|weaknesses|skills|attacks|abilities|items
+#
+# Second-level delimiters inside a field:
+#   speed, resistances, weaknesses, skills: entries split on ';', each entry is name:value
+#   immunities, items: entries split on ';'
+#   attacks: entries split on ';', each entry is kind:name:bonus:damage:damage_type:notes
+#            kind is melee or ranged; damage '-' means the attack deals no damage
+#   abilities: entries split on ';', each entry is name=description
+# Empty field = none. Lines starting with # are comments.
+# The project uses no range or positioning, so movement-related notes and abilities (Scamper, thrown range, reach) are carried for completeness but have no effect.
+giant_rat|Giant Rat|5|low-light vision|15|6|7|3|8|land:30|||||melee:jaws:7:1d6+1:piercing:agile||
+giant_spider|Giant Spider|7|darkvision|17|6|9|5|16|land:25|||||melee:fangs:9:1d6+2:piercing:plus giant spider venom;ranged:web:7:-:none:range increment 30 ft, traps the target|Giant Spider Venom=a target damaged by the fangs makes a DC 16 Fortitude save or takes 1d12 poison damage and is off-guard for 1 round;Web Trap=a creature hit by the web Strike is stuck until it Escapes with a DC 17 check|
+skeleton_guard|Skeleton Guard|2|darkvision|16|2|8|2|4|land:25|mental;poison;unconscious|cold:5;electricity:5;fire:5;piercing:5;slashing:5|||melee:claw:6:1d4+2:slashing:agile,finesse||
+zombie_shambler|Zombie Shambler|0|darkvision|12|6|0|2|20|land:25|mental;poison;unconscious||slashing:5;vitality:5||melee:fist:7:1d6+3:bludgeoning:-|Slow=only 2 actions per turn and cannot use reactions|
+kobold_warrior|Kobold Warrior|3|darkvision|16|3|7|3|7|land:25||||acrobatics:5;crafting:2;stealth:5|melee:spear:3:1d6+1:piercing:-;ranged:spear:5:1d6+1:piercing:thrown 20 ft|Scamper=1 action, if adjacent to an enemy Stride up to 30 ft with +2 AC against reactions to the move and end not adjacent to any enemy;Sneak Attack=extra 1d4 damage against off-guard creatures|dried fish;leather armor;spear (3)
+kobold_trapmaster|Kobold Trapmaster|6|darkvision|19|7|10|5|28|land:25|||||melee:shortsword:8:1d6:piercing:agile,finesse,versatile S;ranged:spear:10:1d6:piercing:thrown 20 ft|Quick Trap=3 actions, deploys one spike trap in an adjacent square;Scamper=1 action, if adjacent to an enemy Stride up to 30 ft with +2 AC against reactions to the move and end not adjacent to any enemy;Sneak Attack=extra 1d6 damage against off-guard creatures;Spike Trap=a creature stepping on a deployed trap takes 2d8 piercing damage with a DC 17 basic Reflex save, and it can be disabled with a DC 15 Thievery check|eggshell necklace;leather armor;shortsword;spear (3);spike trap (3)

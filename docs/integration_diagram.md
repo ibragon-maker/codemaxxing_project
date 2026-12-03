@@ -31,6 +31,7 @@ sequenceDiagram
     Note over Room: any failure means fight = true
     Room->>GS: start_combat(3, state)
     GS->>Combat: call the Part 3 function
+    Note over Combat,Mon: spawns.txt line "3|giant_spider|1" + monsters.txt stats -> 1 Monster
     Combat->>Hero: perception_modifier() (initiative)
     Combat->>Hero: start_turn(), attacks(), attack_modifier(attack)
     Combat->>Combat: check(modifier, monster AC)
@@ -72,6 +73,14 @@ sequenceDiagram
 | `puzzle_solved` | Area 9 (`PuzzleRoom`) | Area 9 (don't repeat) and Area 10 (vault opens) |
 | `rope_set` | Area 2 (`CliffRoom`) | Area 2 when the party climbs again (DC 10) |
 | `bowl_used` (hero names) | Area 6 (`ShrineRoom`) | Area 6, so each hero only touches the bowl once |
+
+## Data files
+
+| File | Read by | Used for |
+|---|---|---|
+| `data/rooms.txt` | Part 2, `load_rooms()` | room names, descriptions, exits, trigger text |
+| `data/monsters.txt` | Part 3 | the 6 monster stat blocks (AC, saves, HP, attacks, immunities, resistances, weaknesses) |
+| `data/spawns.txt` | Part 3 | which monsters fight in Areas 1, 3, 5, 7 and 11, and how many (Area 11: 2 kobold warriors and the trapmaster) |
 
 ## Things that still have to match
 
