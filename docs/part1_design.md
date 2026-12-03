@@ -1,6 +1,6 @@
 # Part 1 Design: Characters & Inventory
 
-Ignacio Rincón
+Ignacio Rincon
 
 ## 1. Class diagrams
 
